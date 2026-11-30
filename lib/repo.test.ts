@@ -8,7 +8,7 @@ import { SEED_PROJECTS, seedDb } from "@/data/seed";
 import { PURE_DESK_STRUCTURE } from "@/data/pure-desk";
 import type { Db } from "./models";
 import { RepoError } from "./repo";
-import { LowRepo, SHARE_LOCK_MS } from "./repo-lowdb";
+import { HISTORY_MAX, LowRepo, SHARE_LOCK_MS } from "./repo-lowdb";
 import { shareView } from "./share-view";
 import { resolveUpload } from "./paths";
 
@@ -133,6 +133,13 @@ describe("LowRepo", () => {
     const e = await t.repo.expressions.update("e-sleepy-nod", { name: "Sleepier nod" });
     expect(e.version).toBe(2);
     expect(e.history.map((h) => h.name)).toEqual(["Sleepy nod"]);
+  });
+
+  it("expression history keeps only the last HISTORY_MAX versions", async () => {
+    let e = await t.repo.expressions.update("e-sleepy-nod", { name: "v0" });
+    for (let i = 1; i <= HISTORY_MAX + 5; i++) e = await t.repo.expressions.update("e-sleepy-nod", { name: `v${i}` });
+    expect(e.history).toHaveLength(HISTORY_MAX);
+    expect(e.history.at(-1)?.name).toBe(`v${HISTORY_MAX + 4}`);
   });
 
   it("library save copies an expression with its channels", async () => {

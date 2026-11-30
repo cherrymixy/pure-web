@@ -179,3 +179,4 @@ STEP마다 한 줄. `날짜 · STEP · 결정 · 근거`
 - 2026-11-28 새 요청에 이전 동작의 components·pattern(bow·face-to-face)을 보내지 않음 → 매번 인사로 나오던 문제 수정 (@편집·칩 재생성만 유지)
 - 2026-11-28 작은 화면 확대는 Safari(전시 Mac)만 1.3배, Chrome(맥북)은 원래 크기. ?zoom=값 으로 브라우저별 지정(localStorage), ?zoom=auto 해제
 - 2026-11-28 Safari 확대 1.3→1.45, 확대 시 Lab 화면 1배 상한 해제
+- 2026-11-30 Redis 무료 한도 초과(트래픽 11GB, DB 1.3MB 중 히스토리 80%) → Pay As You Go 전환·예산 $20, 히스토리 동작당 30개 제한, 공유 DB 읽기 1.5초 재사용

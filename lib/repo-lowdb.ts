@@ -27,6 +27,8 @@ export interface LowRepoOptions {
   migrate?: (db: Db) => void;
   /** Storage is shared with other server instances (Vercel): re-read it on every access instead of caching. */
   shared?: boolean;
+  /** Shared only: a read may reuse a copy younger than this (ms) instead of fetching the whole DB again. Default 0. */
+  readTtlMs?: number;
 }
 
 const DAY = 86_400_000;
@@ -61,12 +63,21 @@ function channelsOf(e: Expression): Channel[] {
   return out;
 }
 
+/** Versions kept per expression: each is a full copy, and they were 80 % of the shared DB (264 on one motion). */
+export const HISTORY_MAX = 30;
+
+function trimHistory(db: Db): void {
+  for (const e of db.expressions) if (e.history.length > HISTORY_MAX) e.history = e.history.slice(-HISTORY_MAX);
+}
+
 export class LowRepo implements Repo {
   private readonly db: Low<Db>;
   private readonly now: () => Date;
   private loaded: Promise<void> | null = null;
   /** Writes run one at a time. */
   private queue: Promise<unknown> = Promise.resolve();
+  /** When the shared copy was last read or written (ms) */
+  private syncedAt = 0;
 
   constructor(private readonly adapter: Adapter<Db>, private readonly opts: LowRepoOptions) {
     this.db = new Low<Db>(adapter, opts.seed());
@@ -84,6 +95,7 @@ export class LowRepo implements Repo {
       const existing = await this.adapter.read();
       if (existing) {
         this.opts.migrate?.(existing);
+        trimHistory(existing);
         this.db.data = existing;
       } else await this.db.write();
     })();
@@ -92,7 +104,9 @@ export class LowRepo implements Repo {
 
   private async read(): Promise<Db> {
     await this.load();
-    if (this.opts.shared) await this.reload();
+    // Shared (Redis): every read fetched the whole DB, which ran the free plan out of bandwidth. A copy younger than
+    // readTtlMs is reused; writes still reload first, so only reads can be that much behind another instance.
+    if (this.opts.shared && Date.now() - this.syncedAt >= (this.opts.readTtlMs ?? 0)) await this.reload();
     return this.db.data;
   }
 
@@ -100,7 +114,9 @@ export class LowRepo implements Repo {
     const latest = await this.adapter.read();
     if (!latest) return;
     this.opts.migrate?.(latest);
+    trimHistory(latest);
     this.db.data = latest;
+    this.syncedAt = Date.now();
   }
 
   private write<T>(fn: (data: Db) => T | Promise<T>): Promise<T> {
@@ -110,6 +126,7 @@ export class LowRepo implements Repo {
       if (this.opts.shared) await this.reload();
       const result = await fn(this.db.data);
       await this.db.write();
+      this.syncedAt = Date.now();
       return result;
     });
     this.queue = run.catch(() => undefined);
@@ -238,7 +255,7 @@ export class LowRepo implements Repo {
       this.write((data) => {
         const e = found(data.expressions.find((x) => x.id === id), "Expression");
         const { history, ...snapshot } = structuredClone(e);
-        Object.assign(e, patch, { version: e.version + 1, history: [...history, { ...snapshot, history: [] }] });
+        Object.assign(e, patch, { version: e.version + 1, history: [...history, { ...snapshot, history: [] }].slice(-HISTORY_MAX) });
         const project = data.projects.find((p) => p.id === e.projectId);
         if (project) project.updatedAt = this.iso();
         return e;

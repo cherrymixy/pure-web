@@ -24,6 +24,7 @@ export function getRepo(): Repo {
   const redis = redisEnv();
   g.__pureRepo ??= new LowRepo(redis ? new RedisJson<Db>(redis.url, redis.token, "pure:db") : new JSONFile<Db>(DB_FILE), {
     shared: Boolean(redis),
+    readTtlMs: 1500, // reads within 1.5 s reuse the last copy: cuts Redis bandwidth (each read is the whole DB)
     seed: seedDb,
     migrate: (db) => {
       fitDbToRig(db);
