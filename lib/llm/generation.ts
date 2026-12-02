@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { componentOf, type ComponentSim } from "@/data/components";
+import { COMPONENTS, componentOf, type ComponentSim } from "@/data/components";
 import { SIM_BEHAVIORS } from "@/data/sim-behaviors";
 import { COMPONENT_DEMOS, PROMPT_DEMOS, type DemoExpression } from "@/data/demo-recipes";
 import { FACE_NAMES } from "@/data/face-videos";
@@ -34,6 +34,11 @@ export const GenerationOutputSchema = z.object({
   }),
   face: z.object({ preset: FaceEnum }),
   sound: z.object({ cues: z.array(z.object({ preset: CueEnum, t: z.number() })).max(4) }),
+  // Guideline component spec (§7-2); lib/expression/guide.ts fills in what is missing.
+  component: z.enum(ids(COMPONENTS)).optional().catch(undefined),
+  valence: z.enum(["positive", "neutral", "negative"]).optional().catch(undefined),
+  trigger: z.string().optional().catch(undefined),
+  forbidWhen: z.string().optional().catch(undefined),
 });
 type BaseOutput = z.infer<typeof GenerationOutputSchema>;
 /** Steps may carry a model-written move (flag freeMotion); without the flag the schema never lets one through. */

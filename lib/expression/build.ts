@@ -5,6 +5,7 @@ import { signatureToParams } from "../signature/axes";
 import { paramsToProps, propsToParams } from "./props";
 import { faceName } from "./face";
 import { MOVE, MOVE_LIMITS, fitMoves, hasMoves, moveFace, validateMove, type CompiledMoves, type DraftStep } from "./moves";
+import { applyGuide, spaceCues, type GuideContext } from "./guide";
 import { sampleRecipe } from "./sample";
 import { sanitizeName, validateFace, validateRecipe, validateSound, type Issue } from "./validate";
 
@@ -16,12 +17,14 @@ export interface BuildContext {
   references?: Reference[];
   /** Motion Properties override; default = the signature's playback as slider positions */
   props?: MotionProps;
+  /** Generation only: check and correct the plan by the guideline, and move by its grammar */
+  guide?: Pick<GuideContext, "request" | "asked" | "base">;
 }
 
 export type BuiltExpression = Omit<Expression, "id" | "projectId" | "version" | "history" | "createdAt">;
 
 /** Steps with model-written moves: each behavior is checked as usual, each move against the joints, then the whole for speed and length. */
-function buildMoves(drafts: DraftStep[], structure: Structure, params: PlaybackParams): { recipe: Recipe; compiled?: CompiledMoves; issues: Issue[] } {
+function buildMoves(drafts: DraftStep[], structure: Structure, params: PlaybackParams, rho?: number): { recipe: Recipe; compiled?: CompiledMoves; issues: Issue[] } {
   const issues: Issue[] = [];
   const steps: RecipeStep[] = [];
   drafts.slice(0, MOVE_LIMITS.steps).forEach((s, i) => {
@@ -41,16 +44,18 @@ function buildMoves(drafts: DraftStep[], structure: Structure, params: PlaybackP
     const r = validateRecipe({ steps }, structure, params);
     return { recipe: r.recipe, issues: [...issues, ...r.issues] };
   }
-  const fit = fitMoves({ steps }, params, structure);
+  const fit = fitMoves({ steps, ...(rho === undefined ? {} : { grammar: { rho, antic: params.antic ?? 0 } }) }, params, structure);
   return { recipe: fit.recipe, compiled: fit.compiled, issues: [...issues, ...fit.issues] };
 }
 
 /** Generation output → validated expression ready for repo.expressions.create. */
-export function buildExpression(output: GenerationOutput, ctx: BuildContext): { expression: BuiltExpression; issues: Issue[] } {
+export function buildExpression(draft: GenerationOutput, ctx: BuildContext): { expression: BuiltExpression; issues: Issue[] } {
+  const guided = ctx.guide ? applyGuide(draft, { ...ctx.guide, structure: ctx.structure, signature: ctx.signature, components: ctx.components }) : null;
+  const output = guided?.output ?? draft;
   const sig = signatureToParams(ctx.signature.axes);
   const props = ctx.props ?? paramsToProps(sig.playback);
   const { params } = propsToParams(props, ctx.signature.axes);
-  const mixed = output.motion.steps.some((s) => s.behavior === MOVE) ? buildMoves(output.motion.steps, ctx.structure, params) : null;
+  const mixed = output.motion.steps.some((s) => s.behavior === MOVE) ? buildMoves(output.motion.steps, ctx.structure, params, guided?.rho) : null;
   const recipe = mixed ?? validateRecipe(output.motion, ctx.structure, params);
   const clip = mixed?.compiled?.clip;
   // Cue times run on the playback clock (the scheduler divides by speed), so clamp to the unscaled length.
@@ -69,7 +74,9 @@ export function buildExpression(output: GenerationOutput, ctx: BuildContext): { 
       references: ctx.references ?? [],
       motion: clip ? { mode: "clip", recipe: recipe.recipe, clip, props } : { mode: "recipe", recipe: recipe.recipe, props },
       face: mixed?.compiled ? moveFace(face.face, recipe.recipe, mixed.compiled.starts) : face.face,
-      sound: { cues: sound.cues },
+      sound: { cues: guided ? spaceCues(sound.cues, mixed?.compiled?.starts) : sound.cues },
+      // Always set, so regenerating never keeps an older version's report.
+      guide: guided?.report,
       signatureSnapshot: ctx.signature,
     },
     issues,

@@ -3,6 +3,7 @@ import { BEHAVIORS, HOME } from "../sim/behaviors";
 import { JOINT_NAMES, type Pose } from "../sim/motion";
 import type { PlaybackParams } from "../sim/params";
 import { resolveParams } from "../sim/params";
+import { GRAMMAR as G, OPERATORS, ROLES } from "@/data/generation-guide";
 import { BEHAVIOR_FACES, FACE_AUTO } from "@/data/face-videos";
 import { reduceTrack } from "./clip";
 import { LEAD_IN, MAX_DEG_PER_S, jointIds, rangeOf, recipePlayer, robotOf, toJointPose, type JointPose } from "./sample";
@@ -37,6 +38,8 @@ export interface CompiledMoves {
  * Recipe with moves → clip on the playback clock (speed not applied).
  * - A move's angles are absolute from the rest pose; joints it doesn't name stay where they are.
  * - A behavior after a turn plays facing that way; "home" is a move back to the rest pose.
+ * - With `recipe.grammar` every move is shaped by the guideline's operators: anticipation, gaze first, arc, overshoot,
+ *   follow-through, micro motion in holds. They use fixed speeds, so every compile gives the same keys.
  * - The clip ends facing front (and at rest after a move), so the idle that follows doesn't snap.
  */
 export function compileMoves(recipe: Recipe, params: PlaybackParams, structure: Structure, maxDps = MAX_DEG_PER_S): CompiledMoves {
@@ -50,7 +53,16 @@ export function compileMoves(recipe: Recipe, params: PlaybackParams, structure: 
   };
   const rest = toJointPose(HOME, robot);
   let pose: JointPose = Object.fromEntries(ids.map((id) => [id, rest[id] ?? 0]));
-  let t = 0;
+  const g = recipe.grammar;
+  const role = ROLES[robot.id === "pure-rover" ? "pure-rover" : "pure-desk"];
+  /** final = default + w × ρ × (style − default), style 0…1 spanning the operator's range */
+  const op = (name: keyof typeof OPERATORS, style: number) => {
+    const [base, lo, hi] = OPERATORS[name];
+    const wanted = style < 0.5 ? lo + (base - lo) * style * 2 : base + (hi - base) * (style - 0.5) * 2;
+    return base + G.strength * (g?.rho ?? 0) * (wanted - base);
+  };
+  // Sound leads, then the face, then the body.
+  let t = g ? 2 * G.order : 0;
   let facing = 0;
   const starts: number[] = [];
   const seconds: number[] = [];
@@ -61,16 +73,92 @@ export function compileMoves(recipe: Recipe, params: PlaybackParams, structure: 
     if (keys[keys.length - 1].t >= key.t) keys[keys.length - 1] = key;
     else keys.push(key);
   };
-  const moveTo = (target: JointPose, wanted: number, hold: number, dps = QUIET_DPS) => {
-    const travel = Math.max(...ids.map((id) => Math.abs(target[id] - pose[id])));
-    const d = Math.max(wanted, (travel * PEAK) / dps);
-    for (const id of ids) {
-      if (Math.abs(target[id] - pose[id]) < 1e-6) continue;
-      push(id, t, pose[id], "ease_in_out");
-      push(id, t + d, target[id], "linear");
-    }
+  /** One eased segment of a track */
+  const ease = (id: string, from: number, a: number, to: number, b: number) => {
+    push(id, from, a, "ease_in_out");
+    push(id, to, b, "linear");
+  };
+  /** Biggest added travel that stays quiet within `seconds` */
+  const quiet = (deg: number, seconds: number) => Math.min(deg, (QUIET_DPS * seconds) / PEAK);
+  const moveTo = (target: JointPose, wanted: number, hold: number, dps = QUIET_DPS, first = false) => {
+    const from = pose;
+    const delta = (id: string) => target[id] - from[id];
+    const moving = ids.filter((id) => Math.abs(delta(id)) >= 1e-6);
     pose = target;
-    t += d + hold;
+    if (!g || !moving.length) {
+      const d = Math.max(wanted, (Math.max(...ids.map((id) => Math.abs(delta(id)))) * PEAK) / dps);
+      for (const id of moving) ease(id, t, from[id], t + d, target[id]);
+      t += d + hold;
+      return d;
+    }
+    const main = moving.reduce((a, b) => (Math.abs(delta(b)) > Math.abs(delta(a)) ? b : a));
+    const turn = role.turn in from ? delta(role.turn) : 0;
+    const gaze = role.gaze && role.gaze in from ? role.gaze : null;
+
+    // op.antic: a small move the other way, only before a large first motion (H4)
+    if (first && Math.abs(delta(main)) >= G.largeTurn) {
+      const s = op("anticSeconds", g.antic);
+      const size = quiet(main === role.turn ? op("anticTurn", g.antic) : op("anticShare", g.antic) * Math.abs(delta(main)), s);
+      const back = clamp(main, from[main] - Math.sign(delta(main)) * size);
+      ease(main, t, from[main], t + s, back);
+      // The main segment starts from here, so its travel time below counts this too.
+      from[main] = back;
+      t += s;
+    }
+
+    // op.over: past the target and back, once; never on the rest pose, small next to a large motion (H1)
+    const peak = (id: string) => {
+      const [lo, hi] = rangeOf(structure, id);
+      if (Math.abs(target[id]) < 1 || Math.abs(delta(id)) < 10) return target[id];
+      const large = Math.abs(target[id]) > G.ampDefault * (target[id] < 0 ? -lo : hi);
+      return clamp(id, target[id] + delta(id) * Math.min(op("over", 1 - p.settle), large ? 0.03 : 1));
+    };
+    const d = Math.max(wanted, (Math.max(...moving.map((id) => Math.abs(peak(id) - from[id]))) * PEAK) / dps);
+
+    // ch.body: gaze first, body 0.1–0.2 s later. Without a turn the parts nearer the tip settle later (op.follow lag).
+    const turning = Math.abs(turn) >= 10 && !!gaze;
+    let end = t + d;
+    const arrive: Record<string, number> = {};
+    moving.forEach((id, i) => {
+      const delay = turning ? (id === gaze ? 0 : G.bodyDelay) : Math.min(i, 2) * G.lag;
+      arrive[id] = t + delay + d;
+      const top = peak(id);
+      ease(id, t + delay, from[id], arrive[id], top);
+      end = Math.max(end, arrive[id]);
+      if (Math.abs(top - target[id]) > 0.05) {
+        const back = Math.max(0.2, (Math.abs(top - target[id]) * PEAK) / QUIET_DPS);
+        ease(id, arrive[id], top, arrive[id] + back, target[id]);
+        end = Math.max(end, arrive[id] + back);
+      }
+    });
+    if (turning && !moving.includes(gaze)) {
+      // The head looks where the body is going, comes back as it arrives, and sways once (op.follow).
+      const lead = clamp(gaze, from[gaze] + Math.sign(turn) * quiet(Math.min(12, Math.abs(turn) * 0.25), d * 0.4));
+      const sway = clamp(gaze, from[gaze] - Math.sign(turn) * op("sway", 1 - p.settle));
+      const settled = arrive[role.turn] + G.lag;
+      ease(gaze, t, from[gaze], t + d * 0.4, lead);
+      ease(gaze, t + d * 0.5, lead, settled, sway);
+      ease(gaze, settled, sway, settled + 0.25, target[gaze]);
+      end = Math.max(end, settled + 0.25);
+    }
+    // op.arc: lift and come down on a curve, peak at half of the turn
+    if (Math.abs(turn) >= G.largeTurn && role.lift in from && !moving.includes(role.lift)) {
+      const start = arrive[role.turn] - d;
+      ease(role.lift, start, from[role.lift], start + d / 2, clamp(role.lift, from[role.lift] + role.up * quiet(G.arc, d / 2)));
+      ease(role.lift, start + d / 2, tracks[role.lift][tracks[role.lift].length - 1].value, start + d, target[role.lift]);
+    }
+    // ch.body: ±0.5° during a hold, a fully frozen pose feels like a camera
+    if (hold >= 0.6 && role.lift in from) {
+      const n = Math.max(1, Math.round((hold * 2) / G.driftPeriod));
+      let [at, v] = [end, target[role.lift]];
+      for (let i = 0; i <= n; i++) {
+        const next = i === n ? target[role.lift] : clamp(role.lift, target[role.lift] + (i % 2 ? -1 : 1) * role.up * G.drift);
+        const to = i === n ? end + hold : end + (hold * (i + 0.5)) / n;
+        ease(role.lift, at, v, to, next);
+        [at, v] = [to, next];
+      }
+    }
+    t = end + hold;
     return d;
   };
 
@@ -82,7 +170,7 @@ export function compileMoves(recipe: Recipe, params: PlaybackParams, structure: 
       for (const [id, v] of Object.entries(step.move?.joints ?? {})) if (id in pose) target[id] = clamp(id, v * p.amplitude * step.amplitude);
       for (const id of ids) target[id] ??= 0;
       if (!step.move || yaw in step.move.joints) facing = target[yaw] ?? 0;
-      seconds.push(moveTo(target, step.move?.seconds ?? 0.8, step.move?.hold ?? 0, step.move ? maxDps : QUIET_DPS));
+      seconds.push(moveTo(target, step.move?.seconds ?? 0.8, step.move?.hold ?? 0, step.move ? maxDps : QUIET_DPS, i === 0));
       i++;
       continue;
     }
@@ -92,7 +180,8 @@ export function compileMoves(recipe: Recipe, params: PlaybackParams, structure: 
     const run = recipe.steps.slice(i, end);
     const start = Object.fromEntries(JOINT_NAMES.map((n) => [n, (pose[robot.jointKeys[n]] ?? 0) - (n === "base_yaw" ? facing : 0)])) as Pose;
     const lead = Math.max(LEAD_IN, (Math.max(...Object.values(start).map(Math.abs)) * PEAK) / QUIET_DPS);
-    const player = recipePlayer({ steps: run }, p, robot, start, lead);
+    // Anticipation belongs to the very front only (H4), never to agreed signals.
+    const player = recipePlayer({ steps: run }, g ? { ...p, antic: 0 } : p, robot, start, lead);
     const n = Math.max(1, Math.ceil(player.duration * FPS));
     const points: Record<string, { t: number; v: number }[]> = Object.fromEntries(ids.map((id) => [id, []]));
     let seen = -1;
@@ -172,6 +261,13 @@ export function validateMove(s: DraftStep, i: number, structure: Structure, para
   return { step, issues };
 }
 
+/** "270도 돌고", "turn 90 degrees", "45°" → [270] / [90] / [45]; "한 바퀴" / "full turn" → 360, "반 바퀴" → 180 */
+export function askedAngles(text: string): number[] {
+  const turns: Record<string, number> = { 반: 180, 한: 360, 두: 720, "half a": 180, "a half": 180, half: 180, "a full": 360, full: 360 };
+  const re = /(\d+(?:\.\d+)?)\s*(?:도(?![가-힣])|도(?=로|만|씩|쯤|정도)|°|deg)|(반|한|두|\d+)\s*바퀴|\b(half a|a half|half|a full|full)\s+(?:turn|spin|circle|rotation)/gi;
+  return [...text.matchAll(re)].map((m) => (m[1] ? Number(m[1]) : turns[(m[2] ?? m[3]).toLowerCase()] ?? Number(m[2]) * 360));
+}
+
 /**
  * The angles in the request win over the model's (it sometimes writes 100 for "270도"); direction and joint stay the model's.
  * Matched in order when there is one angle per move, or a single angle → the first move. Anything else stays as written.
@@ -210,9 +306,11 @@ export function fitMoves(recipe: Recipe, params: PlaybackParams, structure: Stru
   const compile = (r: Recipe) => compileMoves(r, params, structure, MAX_DEG_PER_S / Math.max(speed, 1));
   let out = recipe;
   const over = () => compile(out).clip.duration / speed > MOVE_LIMITS.maxSeconds;
-  if (over() && out.steps.some((s) => s.move?.hold)) {
+  // The guideline's end hold stays.
+  const least = out.grammar ? G.endHold : 0;
+  if (over() && out.steps.some((s) => (s.move?.hold ?? 0) > least)) {
     issues.push({ field: "steps", message: `Removed holds (motion over ${MOVE_LIMITS.maxSeconds}s)` });
-    out = { ...out, steps: out.steps.map((s) => (s.move ? { ...s, move: { ...s.move, hold: 0 } } : s)) };
+    out = { ...out, steps: out.steps.map((s) => (s.move ? { ...s, move: { ...s.move, hold: Math.min(s.move.hold, least) } } : s)) };
   }
   const drop = (i: number) => {
     issues.push({ field: "steps", message: `Dropped "${out.steps[i].behavior}" (motion over ${MOVE_LIMITS.maxSeconds}s)` });
@@ -243,7 +341,9 @@ export function moveFace(face: FaceSpec, recipe: Recipe, starts: number[]): Face
   const keys: { t: number; preset: string }[] = [];
   recipe.steps.forEach((s, i) => {
     const preset = s.face && s.face !== FACE_AUTO ? s.face : face.preset !== FACE_AUTO ? face.preset : BEHAVIOR_FACES[s.behavior] ?? keys[keys.length - 1]?.preset ?? "neutral";
-    if (keys[keys.length - 1]?.preset !== preset) keys.push({ t: round3(starts[i]), preset });
+    // The face leads the body by 0.1 s.
+    const t = !keys.length ? 0 : round3(Math.max(0, starts[i] - (recipe.grammar ? G.order : 0)));
+    if (keys[keys.length - 1]?.preset !== preset) keys.push({ t, preset });
   });
   return { ...face, keys };
 }

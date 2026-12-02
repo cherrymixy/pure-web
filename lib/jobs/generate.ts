@@ -7,8 +7,8 @@ import { FLAGS } from "../env";
 import { LlmError } from "../llm/client";
 import type { Issue } from "../expression/validate";
 import { demoToOutput, type GenerationClient, type GenerationOutput } from "../llm/generation";
-import { askedAngles } from "../llm/prompts";
-import { applyAskedAngles, applyAskedPause } from "../expression/moves";
+import { guideNotes } from "../expression/guide";
+import { applyAskedAngles, applyAskedPause, askedAngles } from "../expression/moves";
 import { propsToParams } from "../expression/props";
 import { baseOutput, baseText, refineByWords, refineProps } from "../expression/refine";
 import { sampleRecipe } from "../expression/sample";
@@ -172,7 +172,8 @@ export async function runGeneration(opts: {
 
   await report(3, 85);
   // In an "@motion" edit a number may be relative ("10도 더"), so the model's angles stay.
-  const steps = applyAskedPause(base ? result.output.motion.steps : applyAskedAngles(result.output.motion.steps, askedAngles(input.prompt)), input.prompt);
+  const asked = askedAngles(input.prompt);
+  const steps = applyAskedPause(base ? result.output.motion.steps : applyAskedAngles(result.output.motion.steps, asked), input.prompt);
   const built = buildExpression({ ...result.output, motion: { steps } }, {
     structure: project.structure,
     signature,
@@ -180,8 +181,10 @@ export async function runGeneration(opts: {
     pattern: input.pattern,
     references: input.references,
     props,
+    guide: { request: input.prompt, asked, base: base ?? undefined },
   });
   const { issues } = built;
+  const notes = built.expression.guide ? guideNotes(built.expression.guide) : [];
   const limits = [...new Set(issues.filter((i) => i.field.startsWith("limit.")).map((i) => i.message))];
   const expression: BuiltExpression = clip ? { ...built.expression, motion: { ...built.expression.motion, mode: "clip", clip } } : built.expression;
 
@@ -193,7 +196,11 @@ export async function runGeneration(opts: {
     expressionId: saved.id,
     source: result.source,
     fallbackReason: result.fallbackReason,
-    reasoning: limits.length ? `${result.output.reasoning} ${fmt(STRINGS.editor.moveLimited, { limits: limits.join(", ") })}` : result.output.reasoning,
+    reasoning: [
+      result.output.reasoning,
+      ...(limits.length ? [fmt(STRINGS.editor.moveLimited, { limits: limits.join(", ") })] : []),
+      ...(notes.length ? [fmt(STRINGS.editor.guideFixed, { notes: notes.join("; ") })] : []),
+    ].join(" "),
     referenceSummary: result.referenceSummary,
     issues,
     ms: result.ms,

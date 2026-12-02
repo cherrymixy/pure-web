@@ -136,6 +136,8 @@ export type RecipeStep = z.infer<typeof RecipeStepSchema>;
 export const RecipeSchema = z.object({
   steps: z.array(RecipeStepSchema),
   loop: z.boolean().optional(),
+  /** Moves compile with the guideline's motion grammar (lib/expression/moves.ts); rho = how much the signature shapes it, antic = its Anticipation then (a later signature must not change the keys). Older recipes have none. */
+  grammar: z.object({ rho: z.number().min(0).max(1), antic: z.number().min(0).max(1) }).optional(),
 });
 export type Recipe = z.infer<typeof RecipeSchema>;
 
@@ -214,6 +216,15 @@ export const ReferenceSchema = z.object({
 });
 export type Reference = z.infer<typeof ReferenceSchema>;
 
+/** Guideline check of a generated expression (lib/expression/guide.ts) */
+export const GuideReportSchema = z.object({
+  component: z.string().optional(),
+  trigger: z.string(),
+  forbidWhen: z.string(),
+  checks: z.array(z.object({ id: z.string(), status: z.enum(["pass", "fixed"]), note: z.string().optional() })),
+});
+export type GuideReport = z.infer<typeof GuideReportSchema>;
+
 const ExpressionBase = z.object({
   id: z.string(),
   projectId: z.string(),
@@ -234,6 +245,7 @@ const ExpressionBase = z.object({
   }),
   face: FaceSpecSchema,
   sound: SoundSpecSchema,
+  guide: GuideReportSchema.optional(),
   signatureSnapshot: SignatureSchema,
   version: z.number().int().min(1),
   createdAt: IsoDate,

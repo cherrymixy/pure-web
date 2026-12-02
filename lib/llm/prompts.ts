@@ -8,6 +8,8 @@ import { REFERENCE_SETS, type ReferenceSet } from "@/data/reference-sets";
 import type { Signature, Structure } from "../models";
 import { MOVE_HINTS } from "@/data/move-hints";
 import { robotForSource } from "../sim/robots";
+import { askedAngles } from "../expression/moves";
+import { confusableText, guidelineText, patternPrinciple, poseText } from "./guideline";
 
 // Prompt skeleton inherited from _ref app/api/analyze/route.ts:
 // the product is fixed; reason situation → state → movement.
@@ -29,7 +31,11 @@ Rules:
 - currentStatus: one short sentence in the robot's first person describing its state right now.
 - name: two or three everyday words, the way the owner would name this expression. No identifiers, no underscores, no product or robot names.
 - reasoning: exactly one short sentence, told to the owner, describing what the robot does for this moment. Do not restate the request. Do not mention behavior names, speed or amplitude. Do not copy any sentence from these instructions.
-- Answer with JSON only.`;
+- component: the one guideline component this motion means, only if it clearly fits. valence: positive, neutral or negative.
+- trigger: when the robot should play this, in a few words. forbidWhen: when it must not.
+- Answer with JSON only.
+
+${guidelineText()}`;
 
 /** Flag freeMotion: steps may also be joint moves the model writes itself. */
 export function freeMotionSystem(structure: Structure): string {
@@ -49,7 +55,10 @@ ${joints}
 When to use which:
 - The request names an angle, a direction, a body part or a movement no behavior does: use move steps. Up to 10 steps in total.
 - The request names something a behavior does (bow or greet = greet, nod = nod, shake the head = shake, sleep = sleep): use that behavior, also after a move. It plays facing the way the robot was turned.
-- The request is only a feeling or a moment: behaviors are enough; add moves if they make it more fitting.
+- The request is only a feeling or a moment: compose it. Write 2 to 4 moves of your own that show this exact moment, and add one behavior if it says part of it better. Plan it as one thought: notice → main pose → hold → let go. Combine two or three joints per pose, vary the timing (slow for heavy, quick for light), and hold the main pose 0.5–1.5 seconds.
+- Poses to start from and blend (degrees):
+${poseText(structure)}
+- The system adds anticipation, gaze leading the body, arcs, follow-through and breathing. Write only the main poses.
 - Follow the order of the request and do every part of it. Requests may be Korean: "돌아" = turn, "왼쪽" = left, "오른쪽" = right, "인사" = greet, "고개" = head, "숙여" = lean forward, "들어" = raise, "도" = degrees, "바퀴" = 360 degrees.
 - Write the exact angle that was asked, even when it is over the range; the system limits it and tells the owner. One turn is one step: never split it into two directions to reach a bigger angle.
 - Write name, currentStatus and reasoning in English, also when the request is Korean.
@@ -113,7 +122,9 @@ export function generationUser(input: GenerationPromptInput): string {
   if (input.currentStatus) parts.push(`Current status given by the designer: ${input.currentStatus}`);
   if (input.components?.length) parts.push(`Preferred components: ${input.components.map(componentText).join(", ")}`);
   const pattern = SITUATION_PATTERNS.find((p) => p.id === input.pattern);
-  if (pattern) parts.push(`Situation: ${pattern.label} — ${pattern.hint}`);
+  if (pattern) parts.push(`Situation: ${pattern.label} — ${pattern.hint} Principle: ${patternPrinciple(pattern.id) ?? ""}`);
+  const pairs = confusableText(input.components ?? []);
+  if (pairs.length) parts.push(`Easily confused, keep them apart: ${pairs.join("; ")}`);
   if (input.referenceSummary) parts.push(`Reference (what the designer showed): ${input.referenceSummary}`);
   if (input.signature) parts.push(`Brand signature: ${signatureText(input.signature)}`);
   // With moves the library would pull a literal command ("turn right 90") back to ready-made behaviors.
@@ -130,11 +141,6 @@ export function generationUser(input: GenerationPromptInput): string {
     if (times.length) parts.push(`Seconds in the request: ${times.join(", ")}. For a pause (멈춰, 유지, 있어, hold, wait) write it as "hold" of the move before it; for a movement write it as "seconds".`);
   }
   return parts.join("\n");
-}
-
-/** "270도 돌고", "turn 90 degrees", "45°" → [270] / [90] / [45] */
-export function askedAngles(text: string): number[] {
-  return [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:도(?![가-힣])|도(?=로|만|씩|쯤|정도)|°|deg)/gi)].map((m) => Number(m[1]));
 }
 
 /** One short line per behavior: "doze — face: Cat slow blink; motion: …; sound: …" (titles only, ~15 lines). */

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  ClipSchema, FaceSpecSchema, MotionPropsSchema, RecipeSchema, RobotTypeSchema, SoundSpecSchema, StructureSchema,
+  ClipSchema, FaceSpecSchema, GuideReportSchema, MotionPropsSchema, RecipeSchema, RobotTypeSchema, SoundSpecSchema, StructureSchema,
   AxisSchema, type Expression, type Project, type Signature,
 } from "../models";
 
@@ -21,6 +21,7 @@ export const PureJsonSchema = z.object({
     motion: z.object({ mode: z.enum(["recipe", "clip"]), recipe: RecipeSchema, props: MotionPropsSchema, clip: ClipSchema }),
     face: FaceSpecSchema,
     sound: SoundSpecSchema,
+    guide: GuideReportSchema.optional(),
   }),
   options: z.object({ includeFallback: z.boolean(), loop: z.boolean() }),
   fallback: z.object({ motion: ClipSchema }).optional(),
@@ -52,7 +53,7 @@ export interface PureJsonOptions {
 export function buildPureJson(
   project: Pick<Project, "name" | "type" | "structure">,
   signature: Signature,
-  expression: Pick<Expression, "name" | "currentStatus" | "motion" | "face" | "sound">,
+  expression: Pick<Expression, "name" | "currentStatus" | "motion" | "face" | "sound" | "guide">,
   clip: z.infer<typeof ClipSchema>,
   options: PureJsonOptions = {},
 ): { json: PureJson; text: string; bytes: number } {
@@ -75,6 +76,7 @@ export function buildPureJson(
       motion: { mode: expression.motion.mode, recipe: expression.motion.recipe, props: expression.motion.props, clip },
       face: expression.face,
       sound: expression.sound,
+      ...(expression.guide ? { guide: expression.guide } : {}),
     },
     options: { includeFallback: !!options.includeFallback, loop: !!options.loop },
     ...(options.includeFallback ? { fallback: { motion: clip } } : {}),

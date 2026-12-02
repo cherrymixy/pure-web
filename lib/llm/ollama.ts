@@ -71,7 +71,8 @@ export class OllamaClient implements LlmClient {
             think: false,
             keep_alive: OLLAMA_KEEP_ALIVE,
             format: req.schema,
-            options: { temperature: req.temperature ?? 0.7 },
+            // The guideline prompt is about 3k tokens; a small default context would cut it silently.
+            options: { temperature: req.temperature ?? 0.7, num_ctx: 8192 },
             messages: [
               { role: "system", content: req.system },
               { role: "user", content: req.user, ...(images?.length ? { images } : {}) },
