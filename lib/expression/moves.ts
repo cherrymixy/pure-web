@@ -173,6 +173,22 @@ export function validateMove(s: DraftStep, i: number, structure: Structure, para
 }
 
 /**
+ * The angles in the request win over the model's (it sometimes writes 100 for "270도"); direction and joint stay the model's.
+ * Matched in order when there is one angle per move, or a single angle → the first move. Anything else stays as written.
+ */
+export function applyAskedAngles<T extends DraftStep>(steps: T[], asked: number[]): T[] {
+  const biggest = (s: T) => (s.joints ?? []).reduce((best, j, i, all) => (Math.abs(j.angle) > Math.abs(all[best].angle) ? i : best), 0);
+  const moves = steps.flatMap((s, i) => (s.behavior === MOVE && s.joints?.some((j) => j.angle) ? [i] : []));
+  if (!moves.length || (asked.length !== 1 && asked.length !== moves.length)) return steps;
+  return steps.map((s, i) => {
+    const n = asked[moves.indexOf(i)];
+    if (n === undefined || !s.joints) return s;
+    const at = biggest(s);
+    return { ...s, joints: s.joints.map((j, k) => (k === at ? { ...j, angle: Math.sign(j.angle) * n } : j)) };
+  });
+}
+
+/**
  * "2초 멈춰", "hold for 2 seconds": models split the number between travel and pause, so a single asked pause is written here.
  * It goes on the move the model paused at (longest hold), else the last move. Several pauses stay as the model wrote them.
  */

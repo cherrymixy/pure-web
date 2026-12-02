@@ -7,7 +7,8 @@ import { FLAGS } from "../env";
 import { LlmError } from "../llm/client";
 import type { Issue } from "../expression/validate";
 import { demoToOutput, type GenerationClient, type GenerationOutput } from "../llm/generation";
-import { applyAskedPause } from "../expression/moves";
+import { askedAngles } from "../llm/prompts";
+import { applyAskedAngles, applyAskedPause } from "../expression/moves";
 import { propsToParams } from "../expression/props";
 import { baseOutput, baseText, refineByWords, refineProps } from "../expression/refine";
 import { sampleRecipe } from "../expression/sample";
@@ -170,7 +171,8 @@ export async function runGeneration(opts: {
   const props = input.props ?? (based ? (fallback ? refineProps(based.props, input.prompt) : based.props) : undefined);
 
   await report(3, 85);
-  const steps = applyAskedPause(result.output.motion.steps, input.prompt);
+  // In an "@motion" edit a number may be relative ("10도 더"), so the model's angles stay.
+  const steps = applyAskedPause(base ? result.output.motion.steps : applyAskedAngles(result.output.motion.steps, askedAngles(input.prompt)), input.prompt);
   const built = buildExpression({ ...result.output, motion: { steps } }, {
     structure: project.structure,
     signature,

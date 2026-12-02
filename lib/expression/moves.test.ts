@@ -14,7 +14,7 @@ import type { Db, SavedExpression } from "../models";
 import { LowRepo } from "../repo-lowdb";
 import { buildExpression } from "./build";
 import { limitCheck, recipeToClip } from "./clip";
-import { applyAskedPause, bakeMoves } from "./moves";
+import { applyAskedAngles, applyAskedPause, bakeMoves } from "./moves";
 import { applyToRobot } from "./retarget";
 import { propsToParams } from "./props";
 import { baseOutput, refineByWords } from "./refine";
@@ -102,6 +102,13 @@ describe("flag freeMotion", () => {
     expect(holds("turn left, hold for 3 seconds, turn right", move({ base_yaw: 40 }, 1, 0.5), move({ base_yaw: -40 }))).toEqual([3, 0]);
     expect(holds("2초 동안 왼쪽으로 돌아", move({ base_yaw: 40 }, 2, 0))).toEqual([0]);
     expect(holds("2초 멈춰", greet)).toEqual([undefined]);
+  });
+  it("the asked angle wins over the model's, keeping its direction", () => {
+    const yaw = (asked: number[], ...steps: GenerationOutput["motion"]["steps"]) => applyAskedAngles(steps, asked).map((s) => s.joints?.[0].angle);
+    expect(yaw([270], move({ base_yaw: 100 }), greet)).toEqual([270, undefined]);
+    expect(yaw([90], move({ base_yaw: -45 }), move({ base_yaw: 0 }))).toEqual([-90, 0]);
+    expect(yaw([30, 60], move({ base_yaw: 20 }), move({ base_yaw: -20 }))).toEqual([30, -60]);
+    expect(yaw([], move({ base_yaw: 20 }))).toEqual([20]);
   });
   it("reads the angles out of a request", () => {
     expect(askedAngles("270도 돌고 인사해줘")).toEqual([270]);
