@@ -126,6 +126,8 @@ export function generationUser(input: GenerationPromptInput): string {
     const angles = askedAngles(input.prompt);
     parts.push(`Carry out this request literally, part by part, in order: "${input.prompt}"`);
     if (angles.length) parts.push(`Angles in the request: ${angles.join(", ")} degrees. Use exactly these numbers in move steps (positive = left, negative = right), not smaller ones.`);
+    const times = [...input.prompt.matchAll(/(\d+(?:\.\d+)?)\s*(?:초|s\b|sec)/gi)].map((m) => m[1]);
+    if (times.length) parts.push(`Seconds in the request: ${times.join(", ")}. For a pause (멈춰, 유지, 있어, hold, wait) write it as "hold" of the move before it; for a movement write it as "seconds".`);
   }
   return parts.join("\n");
 }
