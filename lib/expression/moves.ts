@@ -11,7 +11,7 @@ import { LEAD_IN, MAX_DEG_PER_S, jointIds, rangeOf, recipePlayer, robotOf, toJoi
 // The sealed sim only knows behaviors, so a recipe with moves always plays as the clip built here.
 
 export const MOVE = "move";
-export const MOVE_LIMITS = { steps: 10, seconds: [0.2, 6], hold: [0, 3], maxSeconds: 15 } as const;
+export const MOVE_LIMITS = { steps: 10, seconds: [0.2, 6], hold: [0, 5], maxSeconds: 15 } as const;
 
 /** Peak slope of ease_in_out (same value as EASE_PEAK in validate.ts, which imports clip.ts → here). */
 const PEAK = Math.PI / 2;
@@ -170,6 +170,21 @@ export function validateMove(s: DraftStep, i: number, structure: Structure, para
     ...(s.face ? { face: s.face } : {}),
   };
   return { step, issues };
+}
+
+/**
+ * "2초 멈춰", "hold for 2 seconds": models split the number between travel and pause, so a single asked pause is written here.
+ * It goes on the move the model paused at (longest hold), else the last move. Several pauses stay as the model wrote them.
+ */
+export function applyAskedPause<T extends DraftStep>(steps: T[], request: string): T[] {
+  const ko = [...request.matchAll(/(\d+(?:\.\d+)?)\s*초\s*(?:간|동안|정도|만)?\s*(?:멈|정지|유지|대기|기다|쉬|쉬었|가만)/g)];
+  const en = [...request.matchAll(/\b(?:hold|pause|wait|stop|stay)\b[^.,\d]{0,20}(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds?)\b/gi)];
+  const asked = [...ko, ...en].map((m) => Number(m[1]));
+  const moves = steps.flatMap((s, i) => (s.behavior === MOVE ? [i] : []));
+  if (asked.length !== 1 || !moves.length) return steps;
+  const longest = moves.reduce((best, i) => ((steps[i].hold ?? 0) > (steps[best].hold ?? 0) ? i : best));
+  const at = (steps[longest].hold ?? 0) > 0 ? longest : moves[moves.length - 1];
+  return steps.map((s, i) => (i === at ? { ...s, hold: asked[0] } : s));
 }
 
 /** Stretch moves to the velocity limit at this playback speed and keep the whole motion ≤ 15 s (holds go first, then the last steps). */

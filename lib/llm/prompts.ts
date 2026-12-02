@@ -41,7 +41,7 @@ export function freeMotionSystem(structure: Structure): string {
 
 This robot may also make its own movements. A step with "behavior": "move" has no ready-made motion; you write it:
 - joints: list of { joint, angle }. Angles are degrees from the rest pose (0 = rest, facing front), not from the previous step. Joints you leave out stay where they are.
-- seconds: travel time, 0.2–6 (about 1 second per 70 degrees). hold: pause after arriving, 0–3 seconds. Set speed, amplitude and repeat to 1.
+- seconds: travel time, 0.2–6 (about 1 second per 70 degrees). hold: pause after arriving, 0–5 seconds. Set speed, amplitude and repeat to 1.
 - Joints and their ranges in degrees:
 ${joints}
 - Left is always positive and right is always negative. "Turn" or "spin" the body means ${yaw}; no side given = left (positive).

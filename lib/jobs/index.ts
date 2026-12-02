@@ -3,6 +3,7 @@ import { after } from "next/server";
 import type { Job, JobKind } from "../models";
 import type { Repo } from "../repo";
 import { getRepo } from "../repo-server";
+import { isOrphan } from "./orphan";
 import { RUNNERS } from "./runners";
 
 /**
@@ -79,12 +80,14 @@ export async function cancelJob(id: string): Promise<Job> {
   return repo.jobs.update(id, { status: "canceled" });
 }
 
-/** Once per process: pick up jobs a previous server left unfinished. */
+/** Pick up jobs a previous server left unfinished: once per process, again later while another instance may still be running some. */
 export async function resumeJobs(): Promise<void> {
   if (state.resumed) return;
   state.resumed = true;
   const repo = getRepo();
   for (const job of await repo.jobs.list({ active: true })) {
-    if (!state.controllers.has(job.id)) run(repo, job);
+    if (state.controllers.has(job.id)) continue;
+    if (isOrphan(job, Date.now(), !!process.env.VERCEL)) run(repo, job);
+    else state.resumed = false;
   }
 }

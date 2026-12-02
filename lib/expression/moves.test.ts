@@ -14,7 +14,7 @@ import type { Db, SavedExpression } from "../models";
 import { LowRepo } from "../repo-lowdb";
 import { buildExpression } from "./build";
 import { limitCheck, recipeToClip } from "./clip";
-import { bakeMoves } from "./moves";
+import { applyAskedPause, bakeMoves } from "./moves";
 import { applyToRobot } from "./retarget";
 import { propsToParams } from "./props";
 import { baseOutput, refineByWords } from "./refine";
@@ -96,6 +96,13 @@ describe("model-written moves", () => {
 });
 
 describe("flag freeMotion", () => {
+  it("writes a single asked pause itself", () => {
+    const holds = (q: string, ...steps: GenerationOutput["motion"]["steps"]) => applyAskedPause(steps, q).map((s) => s.hold);
+    expect(holds("고개를 왼쪽으로 30도 돌리고 2초 멈춰", move({ head_pan: 30 }, 1.2, 0.8))).toEqual([2]);
+    expect(holds("turn left, hold for 3 seconds, turn right", move({ base_yaw: 40 }, 1, 0.5), move({ base_yaw: -40 }))).toEqual([3, 0]);
+    expect(holds("2초 동안 왼쪽으로 돌아", move({ base_yaw: 40 }, 2, 0))).toEqual([0]);
+    expect(holds("2초 멈춰", greet)).toEqual([undefined]);
+  });
   it("reads the angles out of a request", () => {
     expect(askedAngles("270도 돌고 인사해줘")).toEqual([270]);
     expect(askedAngles("왼쪽으로 30도만, then 45° and 90 degrees")).toEqual([30, 45, 90]);
