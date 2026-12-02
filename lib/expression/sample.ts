@@ -7,6 +7,7 @@ import { JOINT_NAMES, type Pose } from "../sim/motion";
 import { applyParams, resolveParams, scaleTime, type PlaybackParams } from "../sim/params";
 import { PURE_DESK_ROBOT, retargetMotion, robotForSource, type RobotSpec } from "../sim/robots";
 import { SequencePlayer, loopIfRepeated } from "../sim/sequence";
+import { compileMoves, hasMoves } from "./moves";
 import type { Clip, JointId, Recipe, Structure } from "../models";
 
 /** Same lead-ins as components/sim/sim-controller.ts (LEAD_IN / JOIN_IN). */
@@ -22,8 +23,8 @@ export function toJointPose(pose: Pose, robot: RobotSpec = PURE_DESK_ROBOT): Joi
   return out;
 }
 
-/** The recipe as the simulator plays it, from HOME. */
-export function recipePlayer(recipe: Recipe, params: PlaybackParams = {}, robot: RobotSpec = PURE_DESK_ROBOT) {
+/** The recipe as the simulator plays it, from HOME (or `start`). */
+export function recipePlayer(recipe: Recipe, params: PlaybackParams = {}, robot: RobotSpec = PURE_DESK_ROBOT, start: Pose = HOME, leadIn = LEAD_IN) {
   const p = resolveParams(params);
   const steps = recipe.steps.flatMap((step) => {
     const motion = BEHAVIORS.find((b) => b.name === step.behavior);
@@ -31,7 +32,7 @@ export function recipePlayer(recipe: Recipe, params: PlaybackParams = {}, robot:
     const scaled = scaleTime(retargetMotion(robot, motion), step.speed > 0 ? step.speed : 1);
     return [{ motion: applyParams(loopIfRepeated(scaled, step.repeat), { ...p, amplitude: p.amplitude * step.amplitude }, HOME), repeat: step.repeat }];
   });
-  return new SequencePlayer(steps, HOME, LEAD_IN, JOIN_IN);
+  return new SequencePlayer(steps, start, leadIn, JOIN_IN);
 }
 
 export interface Frame {
@@ -46,10 +47,27 @@ export interface Frame {
 /** The simulated robot a structure plays on. */
 export const robotOf = (structure: Pick<Structure, "source">): RobotSpec => robotForSource(structure.source);
 
+/** Moves were clamped when they were made; sampling without a project structure needs no second clamp. */
+const unlimited = (robot: RobotSpec): Structure => ({
+  type: "joint-fixed",
+  source: robot.id,
+  channels: ["motion"],
+  joints: Object.values(robot.jointKeys).map((id) => ({ id, label: id, min: -360, max: 360, rigMin: -360, rigMax: 360 })),
+});
+
 export function sampleRecipe(recipe: Recipe, params: PlaybackParams = {}, fps = 60, robot: RobotSpec = PURE_DESK_ROBOT): { frames: Frame[]; duration: number } {
-  const player = recipePlayer(recipe, params, robot);
   const speed = resolveParams(params).speed;
   const frames: Frame[] = [];
+  if (hasMoves(recipe)) {
+    const ids = Object.values(robot.jointKeys);
+    const { clip, starts } = compileMoves(recipe, params, unlimited(robot));
+    for (let i = 0; i <= Math.ceil(clip.duration * fps); i++) {
+      const tp = Math.min(i / fps, clip.duration);
+      frames.push({ t: tp / speed, pose: sampleModelClip(clip, tp, ids), step: Math.max(0, starts.findLastIndex((s) => s <= tp)) });
+    }
+    return { frames, duration: clip.duration / speed };
+  }
+  const player = recipePlayer(recipe, params, robot);
   const n = Math.ceil(player.duration * fps);
   for (let i = 0; i <= n; i++) {
     const tp = Math.min(i / fps, player.duration);

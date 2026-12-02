@@ -1,5 +1,6 @@
 import type { Clip, JointId, Key, Recipe, Structure } from "../models";
-import type { PlaybackParams } from "../sim/params";
+import { resolveParams, type PlaybackParams } from "../sim/params";
+import { compileMoves, hasMoves } from "./moves";
 import { jointIds, rangeOf, robotOf, sampleModelClip, sampleRecipe, type JointPose } from "./sample";
 
 export const CLIP_FPS = 30;
@@ -40,6 +41,13 @@ export function reduceTrack(points: { t: number; v: number }[], maxKeys = MAX_KE
 
 /** Recipe → editable model clip (timeline). Keys are linear segments within 0.5° of the playback. */
 export function recipeToClip(recipe: Recipe, params: PlaybackParams, structure: Structure): Clip {
+  if (hasMoves(recipe)) {
+    const { clip } = compileMoves(recipe, params, structure);
+    const speed = resolveParams(params).speed;
+    if (speed === 1) return clip;
+    const scaled = Object.entries(clip.tracks).map(([id, ks]) => [id, ks.map((k) => ({ ...k, t: round3(k.t / speed) }))]);
+    return { ...clip, duration: round3(clip.duration / speed), tracks: Object.fromEntries(scaled) };
+  }
   const { frames, duration } = sampleRecipe(recipe, params, CLIP_FPS, robotOf(structure));
   const tracks: Clip["tracks"] = {};
   for (const id of jointIds(structure)) {

@@ -128,6 +128,8 @@ export const RecipeStepSchema = z.object({
   repeat: z.number().int().min(1),
   /** Face video name shown while this step plays */
   face: z.string().optional(),
+  /** behavior "move": joint targets (degrees from rest) instead of a library behavior — lib/expression/moves.ts */
+  move: z.object({ joints: z.record(z.string(), z.number()), seconds: z.number().positive(), hold: z.number().min(0) }).optional(),
 });
 export type RecipeStep = z.infer<typeof RecipeStepSchema>;
 
@@ -343,6 +345,8 @@ export const SettingsSchema = z.object({
   quietHours: z.boolean(),
   /** STEP 12 experiment: vision model writes the keyframe clip directly (default off; env FLAG_DIRECT_CLIP=1 also turns it on) */
   directClip: z.boolean().optional(),
+  /** The model may write its own joint moves between behaviors (default off; env FLAG_FREE_MOTION=1 also turns it on) */
+  freeMotion: z.boolean().optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

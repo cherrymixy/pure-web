@@ -7,10 +7,11 @@ import { SUGGESTED_PROMPTS, type SuggestedPromptId } from "@/data/prompts";
 import { GENERATOR_SOUND_CUES } from "@/data/sound-cues";
 import { OLLAMA_MODEL, OLLAMA_VISION_MODEL } from "../env";
 import { LlmError, type LlmClient } from "./client";
-import { DESCRIBE_SYSTEM, GENERATION_SYSTEM, generationUser, type GenerationPromptInput } from "./prompts";
+import { DESCRIBE_SYSTEM, GENERATION_SYSTEM, freeMotionSystem, generationUser, type GenerationPromptInput } from "./prompts";
 import { chatValidated } from "./retry";
 import { generateDirectClip, type DirectClipOutput } from "./direct-clip";
 import type { Structure } from "../models";
+import { MOVE, MOVE_LIMITS, type DraftStep } from "../expression/moves";
 
 const ids = <T extends { id: string }>(xs: readonly T[]) => xs.map((x) => x.id) as [string, ...string[]];
 const BehaviorEnum = z.enum(ids(SIM_BEHAVIORS));
@@ -34,13 +35,33 @@ export const GenerationOutputSchema = z.object({
   face: z.object({ preset: FaceEnum }),
   sound: z.object({ cues: z.array(z.object({ preset: CueEnum, t: z.number() })).max(4) }),
 });
-export type GenerationOutput = z.infer<typeof GenerationOutputSchema>;
+type BaseOutput = z.infer<typeof GenerationOutputSchema>;
+/** Steps may carry a model-written move (flag freeMotion); without the flag the schema never lets one through. */
+export type GenerationOutput = Omit<BaseOutput, "motion"> & { motion: { steps: (BaseOutput["motion"]["steps"][number] & Pick<DraftStep, "joints" | "seconds" | "hold">)[] } };
+
+/** Flag freeMotion: behavior "move" + joint targets. Numbers are clamped by lib/expression/moves.ts. */
+export function freeMotionSchema(structure: Structure): z.ZodType<GenerationOutput> {
+  const joint = z.enum(structure.joints.map((j) => j.id) as [string, ...string[]]);
+  const step = z.object({
+    behavior: z.enum([MOVE, ...ids(SIM_BEHAVIORS)]),
+    joints: z.array(z.object({ joint, angle: z.number() })).optional(),
+    seconds: z.number().optional(),
+    hold: z.number().optional(),
+    speed: z.number(),
+    amplitude: z.number(),
+    repeat: z.number(),
+    face: FaceEnum.optional(),
+  });
+  return GenerationOutputSchema.extend({ motion: z.object({ steps: z.array(step).min(1).max(MOVE_LIMITS.steps) }) });
+}
 
 const DescribeSchema = z.object({ summary: z.string().min(1) });
 
 export interface GenerationRequest extends GenerationPromptInput {
   /** Reference images or video frames (data URLs / base64). Summarized by the vision model first. */
   images?: string[];
+  /** Flag freeMotion: the model may write its own joint moves (needs `structure`) */
+  freeMotion?: boolean;
 }
 
 export interface GenerationResult {
@@ -163,13 +184,17 @@ export class OllamaGeneration implements GenerationClient {
         referenceSummary = d.summary;
         describeMs = d.ms;
       }
-      const res = await chatValidated(this.client, GenerationOutputSchema, {
-        system: GENERATION_SYSTEM,
-        user: generationUser({ ...req, referenceSummary }),
-        model: this.model,
-        signal: opts.signal,
-        onDelay: opts.onDelay,
-      });
+      const call = { user: generationUser({ ...req, referenceSummary }), model: this.model, signal: opts.signal, onDelay: opts.onDelay };
+      const recipe = () => chatValidated<GenerationOutput>(this.client, GenerationOutputSchema, { ...call, system: GENERATION_SYSTEM });
+      const { structure } = req;
+      const res =
+        req.freeMotion && structure
+          ? await chatValidated(this.client, freeMotionSchema(structure), { ...call, system: freeMotionSystem(structure), temperature: 0.3 }).catch((err) => {
+              // Unusable moves → the plain recipe; unreachable / timeout / cancel go on to the demo as before.
+              if (err instanceof LlmError && err.kind === "invalid") return recipe();
+              throw err;
+            })
+          : await recipe();
       return { output: res.value, source: "ollama", raw: res.raw, ms: res.ms, model: res.model, retried: res.retried, referenceSummary, describeMs };
     } catch (err) {
       if (err instanceof LlmError && err.kind === "canceled") throw err;

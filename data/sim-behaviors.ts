@@ -20,4 +20,5 @@ export const SIM_BEHAVIORS = [
 
 export type SimBehaviorId = (typeof SIM_BEHAVIORS)[number]["id"];
 
-export const simBehaviorLabel = (id: string): string => SIM_BEHAVIORS.find((b) => b.id === id)?.label ?? id;
+/** "move" = joint targets written by the model (lib/expression/moves.ts), not a library behavior. */
+export const simBehaviorLabel = (id: string): string => id === "move" ? "Move" : SIM_BEHAVIORS.find((b) => b.id === id)?.label ?? id;

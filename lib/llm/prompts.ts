@@ -6,6 +6,8 @@ import { AXIS_INFO, AXIS_ORDER } from "@/data/signature";
 import { GENERATOR_SOUND_CUES } from "@/data/sound-cues";
 import { REFERENCE_SETS, type ReferenceSet } from "@/data/reference-sets";
 import type { Signature, Structure } from "../models";
+import { MOVE_HINTS } from "@/data/move-hints";
+import { robotForSource } from "../sim/robots";
 
 // Prompt skeleton inherited from _ref app/api/analyze/route.ts:
 // the product is fixed; reason situation → state → movement.
@@ -28,6 +30,32 @@ Rules:
 - name: two or three everyday words, the way the owner would name this expression. No identifiers, no underscores, no product or robot names.
 - reasoning: exactly one short sentence, told to the owner, describing what the robot does for this moment. Do not restate the request. Do not mention behavior names, speed or amplitude. Do not copy any sentence from these instructions.
 - Answer with JSON only.`;
+
+/** Flag freeMotion: steps may also be joint moves the model writes itself. */
+export function freeMotionSystem(structure: Structure): string {
+  const robot = robotForSource(structure.source);
+  const joints = structure.joints.map((j) => `  ${j.id}, ${j.min} to ${j.max}: ${MOVE_HINTS[j.id] ?? j.label}`).join("\n");
+  const yaw = robot.jointKeys.base_yaw;
+  return `${GENERATION_SYSTEM}
+
+This robot may also make its own movements. A step with "behavior": "move" has no ready-made motion; you write it:
+- joints: list of { joint, angle }. Angles are degrees from the rest pose (0 = rest, facing front), not from the previous step. Joints you leave out stay where they are.
+- seconds: travel time, 0.2–6 (about 1 second per 70 degrees). hold: pause after arriving, 0–3 seconds. Set speed, amplitude and repeat to 1.
+- Joints and their ranges in degrees:
+${joints}
+- Left is always positive and right is always negative. "Turn" or "spin" the body means ${yaw}; no side given = left (positive).
+
+When to use which:
+- The request names an angle, a direction, a body part or a movement no behavior does: use move steps. Up to 10 steps in total.
+- The request names something a behavior does (bow or greet = greet, nod = nod, shake the head = shake, sleep = sleep): use that behavior, also after a move. It plays facing the way the robot was turned.
+- The request is only a feeling or a moment: behaviors are enough; add moves if they make it more fitting.
+- Follow the order of the request and do every part of it. Requests may be Korean: "돌아" = turn, "왼쪽" = left, "오른쪽" = right, "인사" = greet, "고개" = head, "숙여" = lean forward, "들어" = raise, "도" = degrees, "바퀴" = 360 degrees.
+- Write the exact angle that was asked, even when it is over the range; the system limits it and tells the owner. One turn is one step: never split it into two directions to reach a bigger angle.
+- The robot returns to the front by itself at the end. Do not add a step for that.
+
+Example, "turn left 40 degrees": steps = [{"behavior":"move","joints":[{"joint":"${yaw}","angle":40}],"seconds":0.8,"hold":0.2,"speed":1,"amplitude":1,"repeat":1}]
+Example, "turn right 90 degrees, then say yes": steps = [{"behavior":"move","joints":[{"joint":"${yaw}","angle":-90}],"seconds":1.5,"hold":0.2,"speed":1,"amplitude":1,"repeat":1},{"behavior":"nod","speed":1,"amplitude":1,"repeat":1}]`;
+}
 
 /** STEP 12 Tier 2 (flag directClip): the vision model writes joint keyframes from the reference frames. */
 export function directClipSystem(structure: Structure): string {

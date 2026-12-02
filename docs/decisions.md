@@ -180,3 +180,4 @@ STEP마다 한 줄. `날짜 · STEP · 결정 · 근거`
 - 2026-11-28 작은 화면 확대는 Safari(전시 Mac)만 1.3배, Chrome(맥북)은 원래 크기. ?zoom=값 으로 브라우저별 지정(localStorage), ?zoom=auto 해제
 - 2026-11-28 Safari 확대 1.3→1.45, 확대 시 Lab 화면 1배 상한 해제
 - 2026-11-30 Redis 무료 한도 초과(트래픽 11GB, DB 1.3MB 중 히스토리 80%) → Pay As You Go 전환·예산 $20, 히스토리 동작당 30개 제한, 공유 DB 읽기 1.5초 재사용
+- 2026-12-03 동작 생성 확장(플래그 freeMotion, 기본 off: /dev 토글 또는 FLAG_FREE_MOTION=1): AI가 기존 동작 사이에 관절 각도 move 단계를 직접 씀(lib/expression/moves.ts → 클립). 관절 범위·120°/s·15초 제한, 한계 넘는 각도는 최대치까지만 돌고 reasoning에 표시, 끝나면 정면 복귀. 실패 시 레시피 → 데모

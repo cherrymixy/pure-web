@@ -15,6 +15,11 @@ export const FACE_VIDEOS = {
 } as const;
 
 export type FaceVideoName = keyof typeof FACE_VIDEOS;
+/** What "auto" plays per behavior, for clips (same table as public/pure-desk/faces/faces.json). */
+export const BEHAVIOR_FACES: Record<string, FaceVideoName> = {
+  idle: "neutral", look_around: "neutral", sweep: "neutral", focus: "neutral", home: "neutral", wake: "neutral", shake: "neutral",
+  curious: "tilt", alert: "surprise", sad: "sad", nod: "smile", greet: "smile", doze: "sleepy", sleep: "sleepy", happy: "heart",
+};
 export const FACE_AUTO = "auto";
 export const FACE_AUTO_LABEL = "Auto";
 export const FACE_AUTO_HINT = "the video that goes with each behavior";

@@ -1,16 +1,27 @@
 import type { GenerationOutput } from "../llm/generation";
 import type { Expression, MotionProps } from "../models";
+import { propsToParams } from "./props";
 
 // Editor "@motion" edits: the chosen version is the base, the request changes only what it names.
 // baseOutput turns a saved version back into generator output; refineByWords is the no-AI fallback (rule 11: the demo path never dies).
 
 /** A saved version as generator output (the base the AI, or the fallback, edits). */
 export function baseOutput(e: Pick<Expression, "name" | "currentStatus" | "motion" | "face" | "sound">): GenerationOutput {
+  const amp = propsToParams(e.motion.props).params.amplitude;
   return {
     name: e.name,
     currentStatus: e.currentStatus,
     reasoning: "",
-    motion: { steps: e.motion.recipe.steps.map(({ behavior, speed, amplitude, repeat, face }) => ({ behavior, speed, amplitude, repeat, ...(face ? { face } : {}) })) as GenerationOutput["motion"]["steps"] },
+    motion: {
+      steps: e.motion.recipe.steps.map(({ behavior, speed, amplitude, repeat, face, move }) => ({
+        behavior,
+        // A move goes back as the angles it really reaches (Amplitude slider included).
+        ...(move
+          ? { speed: 1, amplitude: 1, repeat: 1, joints: Object.entries(move.joints).map(([joint, v]) => ({ joint, angle: Math.round(v * amplitude * amp) })), seconds: move.seconds, hold: move.hold }
+          : { speed, amplitude, repeat }),
+        ...(face ? { face } : {}),
+      })) as GenerationOutput["motion"]["steps"],
+    },
     face: { preset: e.face.preset } as GenerationOutput["face"],
     sound: { cues: e.sound.cues.map((c) => ({ preset: c.sound, t: c.t })) as GenerationOutput["sound"]["cues"] },
   };
@@ -18,7 +29,7 @@ export function baseOutput(e: Pick<Expression, "name" | "currentStatus" | "motio
 
 /** "Change this motion": the base in one line for the prompt. */
 export function baseText(b: GenerationOutput): string {
-  const steps = b.motion.steps.map((s) => `${s.behavior} (speed ${s.speed}, amplitude ${s.amplitude}, repeat ${s.repeat}${s.face ? `, face ${s.face}` : ""})`).join(" → ");
+  const steps = b.motion.steps.map((s) => s.joints ? `move (${s.joints.map((j) => `${j.joint} ${j.angle}°`).join(", ")}, seconds ${s.seconds}, hold ${s.hold}${s.face ? `, face ${s.face}` : ""})` : `${s.behavior} (speed ${s.speed}, amplitude ${s.amplitude}, repeat ${s.repeat}${s.face ? `, face ${s.face}` : ""})`).join(" → ");
   const sound = b.sound.cues.map((c) => `${c.preset} at ${c.t}s`).join(", ") || "none";
   return `"${b.name}": ${steps}; face ${b.face.preset || "none"}; sound ${sound}`;
 }
@@ -54,6 +65,12 @@ export function refineByWords(base: GenerationOutput, request: string): Generati
   const steps = base.motion.steps.map((s) => {
     const next = { ...s };
     for (const h of applied) h.edit(next);
+    if (next.joints) {
+      // The words act on a move's angles and travel time; its own speed / amplitude stay 1.
+      next.joints = next.joints.map((j) => ({ ...j, angle: Math.round(j.angle * next.amplitude) }));
+      next.seconds = (next.seconds ?? 1) / next.speed;
+      Object.assign(next, { speed: 1, amplitude: 1, repeat: 1 });
+    }
     next.speed = Math.round(next.speed * 100) / 100;
     next.amplitude = Math.round(next.amplitude * 100) / 100;
     return next;

@@ -8,7 +8,7 @@ import { simBehaviorLabel } from "@/data/sim-behaviors";
 import { ROBOT_TYPES } from "@/data/robot-types";
 import { STRINGS, fmt } from "@/data/strings";
 import type { RobotType, UserDataMotion } from "@/lib/models";
-import { recipePlayer } from "@/lib/expression/sample";
+import { sampleRecipe } from "@/lib/expression/sample";
 import { api } from "@/lib/ui/api";
 import { Icon } from "@/components/ui/icons/icon";
 import { EmptyState, Loading } from "@/components/ui/states";
@@ -23,7 +23,7 @@ export const usesLabel = (n: number) => fmt(U.uses, { n: n >= 1000 ? `${(n / 100
 
 /** One pass of the motion's preview recipe, "5.8s". */
 export function motionSeconds(m: UserDataMotion): string {
-  const d = recipePlayer(m.preview).duration;
+  const d = sampleRecipe(m.preview, {}, 1).duration;
   return Number.isFinite(d) ? `${d.toFixed(1)}s` : "∞";
 }
 

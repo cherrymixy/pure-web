@@ -13,6 +13,7 @@ export const OPENAI_MODEL = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
 // Experimental flags — all default off (docs/conventions.md rule 13).
 export const FLAGS = {
   directClip: process.env.FLAG_DIRECT_CLIP === "1",
+  freeMotion: process.env.FLAG_FREE_MOTION === "1",
 } as const;
 
 // Demo mode lives in the DB (settings.demoMode), toggled from /dev.

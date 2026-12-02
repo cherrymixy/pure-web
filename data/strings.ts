@@ -338,6 +338,7 @@ export const STRINGS = {
     },
     noCues: "No sound cues",
     stopped: "Stopped. The previous result is kept.",
+    moveLimited: "Limited to what the joints can reach: {limits}.",
     directClip: { used: "Experiment: direct clip from reference", fallback: "Experiment: direct clip unusable, using recipe ({reason})" },
   },
   test: {

@@ -74,7 +74,8 @@ export default async function DevPage({ searchParams }: { searchParams: Promise<
 
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">Flags</h2>
-        <FlagToggle initial={!!db.settings.directClip} forced={FLAGS.directClip} />
+        <FlagToggle flag="directClip" initial={!!db.settings.directClip} forced={FLAGS.directClip} />
+        <FlagToggle flag="freeMotion" initial={!!db.settings.freeMotion} forced={FLAGS.freeMotion} />
         <DirectClipStats jobs={db.jobs} />
       </section>
       </>}

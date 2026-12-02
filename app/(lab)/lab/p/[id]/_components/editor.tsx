@@ -8,7 +8,7 @@ import { appliedPatterns } from "@/data/patterns";
 import { EDITOR_PANEL, ROBOT_BODY_MATERIAL, ROBOT_COLORS, ROBOT_COLOR_LABEL } from "@/data/editor-panel";
 import { SIMREADY_ASSETS } from "@/data/simready-assets";
 import { STRINGS, fmt } from "@/data/strings";
-import { addFaceKey, addKey, applyBehavior, autoAdjust, delayFace, delaySound, isNeutralBehavior, NEUTRAL_BEHAVIOR, deleteFaceKey, deleteKey, formatTime, limitCheck, matchTiming, moveFaceKey, paramsToProps, propsToParams, recipeToClip, snapTime, channelTiles, updateKey } from "@/lib/expression";
+import { addFaceKey, addKey, applyBehavior, autoAdjust, delayFace, delaySound, isNeutralBehavior, NEUTRAL_BEHAVIOR, deleteFaceKey, deleteKey, formatTime, hasMoves, moveFace, limitCheck, matchTiming, moveFaceKey, paramsToProps, propsToParams, recipeToClip, snapTime, channelTiles, updateKey } from "@/lib/expression";
 import { diffEnergy, energySamples } from "@/lib/reference/energy";
 import { flowEnergy } from "@/lib/reference/flow";
 import type { Channel, Clip, Expression, FaceSpec, Key, Job, MotionBehavior, MotionProps, Project, Reference, Settings, UserDataMotion, Signature, SoundCue, SoundSpec, Structure } from "@/lib/models";
@@ -57,6 +57,7 @@ const MAX_REFERENCES = 4;
 
 /** One undoable edit: Motion properties, face and sound together. */
 type Snapshot = { props: MotionProps; face: FaceSpec; sound: SoundSpec; clip: Clip | null; behavior?: MotionBehavior };
+const sameClip = (a: Clip, b: Clip) => a.duration === b.duration && Object.keys(b.tracks).every((id) => JSON.stringify(a.tracks[id]?.map((k) => [k.t, k.value, k.easing])) === JSON.stringify(b.tracks[id].map((k) => [k.t, k.value, k.easing])));
 const NEUTRAL_FACE: FaceSpec = { preset: "neutral" };
 const CUE_FIELDS = {
   t: { label: STRINGS.editor.sound.fields.t, digits: 2 },
@@ -368,6 +369,19 @@ export function Editor({
   async function commit(override: Partial<Snapshot> = {}, label = "") {
     const before = committed.current;
     const after: Snapshot = { props, face, sound: soundSpec, clip, behavior, ...override };
+    // Model-written moves play as a clip: rebuild it for the new Motion Properties, unless the keys were edited by hand.
+    if (expression && after.clip && after.clip === before.clip && after.props !== before.props && hasMoves(expression.motion.recipe)) {
+      const built = (p: MotionProps) => recipeToClip(expression.motion.recipe, { ...propsToParams(p, axes).params, speed: 1 }, structure);
+      if (sameClip(built(before.props), before.clip)) {
+        after.clip = built(after.props);
+        if (sameClip(after.clip, before.clip)) after.clip = before.clip;
+        else {
+          setClip(after.clip);
+          committed.current = after;
+          showClip(after.clip);
+        }
+      }
+    }
     label ||= describeSnapshot(before, after);
     if (!label) return;
     committed.current = after;
@@ -590,6 +604,15 @@ export function Editor({
   }
 
   // ------------------------------------------------------------ face & sound edits
+
+  /** Motions with model-written moves carry generated face keys, which would hide a face picked in the panel. */
+  const pickedFace = (next: FaceSpec): FaceSpec => {
+    const recipe = expression?.motion.recipe;
+    if (!recipe || !hasMoves(recipe) || !face.keys?.length || face.keys[0].t !== 0) return next;
+    // Only generated keys go (same faces in the same order); hand-made ones stay.
+    const names = (f: FaceSpec) => f.keys?.map((k) => k.preset).join();
+    return names(face) === names(moveFace({ preset: face.preset }, recipe, recipe.steps.map((_, i) => i))) ? { preset: next.preset } : next;
+  };
 
   function changeFace(next: FaceSpec) {
     setFace(next);
@@ -857,7 +880,8 @@ export function Editor({
   /** Library › Community card: play the motion now and attach it as a userData reference (same as Community "Use"). */
   function attachCommunity(m: UserDataMotion) {
     // Play it on the robot right away (its preview recipe, once), then keep it as a reference for the next Generate
-    ctrl.current?.playRecipe({ ...m.preview, loop: false });
+    if (hasMoves(m.preview)) ctrl.current?.playClip({ ...recipeToClip(m.preview, {}, structure), loop: false });
+    else ctrl.current?.playRecipe({ ...m.preview, loop: false });
     setPaused(false);
     if (context.references.some((r) => r.kind === "userData" && r.path === m.id)) return;
     if (context.references.length + pending.length >= MAX_REFERENCES) return;
@@ -1536,7 +1560,7 @@ export function Editor({
               <JointList joints={joints} structure={structure} flagged={limit?.joint} />
             </>
           )}
-          {tab === "face" && <FacePanel face={face} onChange={changeFace} onCommit={(next) => void commit(next ? { face: next } : {})} />}
+          {tab === "face" && <FacePanel face={face} onChange={(next) => changeFace(pickedFace(next))} onCommit={(next) => void commit(next ? { face: pickedFace(next) } : {})} />}
           {tab === "sound" && (
             <SoundPanel
               sound={soundSpec}

@@ -1,6 +1,8 @@
 // lowdb implementation of Repo. Storage, clock and upload cleanup are injected so tests
 // run on memory with a fake clock.
 
+import { bakeMoves } from "./expression/moves";
+import { propsToParams } from "./expression/props";
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { Low, type Adapter } from "lowdb";
 import type { Channel, Db, Expression, Job, Project, SavedExpression, Signature, UserDataMotion } from "./models";
@@ -284,7 +286,7 @@ export class LowRepo implements Repo {
         };
         data.library.push(saved);
         // Saved expressions show up in User Data → "User uploaded" (PRD flow end).
-        data.userData.push({ id: `ud-${saved.id}`, name: saved.name, category: "Other", uses: 0, preview: saved.motion.recipe, source: "user" });
+        data.userData.push({ id: `ud-${saved.id}`, name: saved.name, category: "Other", uses: 0, preview: bakeMoves(saved.motion.recipe, propsToParams(saved.motion.props).params.amplitude), source: "user" });
         return saved;
       }),
     delete: (id) =>

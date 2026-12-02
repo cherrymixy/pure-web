@@ -1,5 +1,6 @@
 import type { Channel, SavedExpression, Structure } from "../models";
 import type { BuiltExpression } from "./build";
+import { hasMoves, withoutMoves } from "./moves";
 
 /**
  * Library → "Apply to this robot" (PRD §6 rule 15). Same joints: copied as is.
@@ -14,6 +15,8 @@ export function applyToRobot(saved: SavedExpression, structure: Structure): { ex
   const dropped: Channel[] = [];
   let face = structuredClone(saved.face);
   let sound = structuredClone(saved.sound);
+  // Generated face keys follow the moves; without the moves their times mean nothing.
+  if (clipDropped && hasMoves(saved.motion.recipe)) face = { preset: face.preset };
   if (!structure.channels.includes("face") && face.preset) {
     face = { ...face, preset: "", keys: undefined };
     dropped.push("face");
@@ -26,7 +29,7 @@ export function applyToRobot(saved: SavedExpression, structure: Structure): { ex
   return {
     expression: {
       ...rest,
-      motion: clipFits ? rest.motion : { mode: "recipe", recipe: rest.motion.recipe, props: rest.motion.props },
+      motion: clipFits ? rest.motion : { mode: "recipe", recipe: withoutMoves(rest.motion.recipe), props: rest.motion.props },
       face,
       sound,
     },

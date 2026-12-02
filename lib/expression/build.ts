@@ -1,7 +1,10 @@
-import type { Expression, MotionProps, Reference, Signature, Structure } from "../models";
+import type { Expression, MotionProps, Recipe, RecipeStep, Reference, Signature, Structure } from "../models";
+import type { PlaybackParams } from "../sim/params";
 import type { GenerationOutput } from "../llm/generation";
 import { signatureToParams } from "../signature/axes";
 import { paramsToProps, propsToParams } from "./props";
+import { faceName } from "./face";
+import { MOVE, MOVE_LIMITS, fitMoves, hasMoves, moveFace, validateMove, type CompiledMoves, type DraftStep } from "./moves";
 import { sampleRecipe } from "./sample";
 import { sanitizeName, validateFace, validateRecipe, validateSound, type Issue } from "./validate";
 
@@ -17,14 +20,41 @@ export interface BuildContext {
 
 export type BuiltExpression = Omit<Expression, "id" | "projectId" | "version" | "history" | "createdAt">;
 
+/** Steps with model-written moves: each behavior is checked as usual, each move against the joints, then the whole for speed and length. */
+function buildMoves(drafts: DraftStep[], structure: Structure, params: PlaybackParams): { recipe: Recipe; compiled?: CompiledMoves; issues: Issue[] } {
+  const issues: Issue[] = [];
+  const steps: RecipeStep[] = [];
+  drafts.slice(0, MOVE_LIMITS.steps).forEach((s, i) => {
+    if (s.behavior !== MOVE) {
+      const r = validateRecipe({ steps: [s] }, structure, params);
+      steps.push(...r.recipe.steps);
+      issues.push(...r.issues);
+      return;
+    }
+    const face = s.face ? faceName(s.face) ?? undefined : undefined;
+    const r = validateMove({ ...s, face }, i, structure, params);
+    if (r.step) steps.push(r.step);
+    issues.push(...r.issues);
+  });
+  // Every move was unusable: an ordinary behavior recipe is left.
+  if (!hasMoves({ steps })) {
+    const r = validateRecipe({ steps }, structure, params);
+    return { recipe: r.recipe, issues: [...issues, ...r.issues] };
+  }
+  const fit = fitMoves({ steps }, params, structure);
+  return { recipe: fit.recipe, compiled: fit.compiled, issues: [...issues, ...fit.issues] };
+}
+
 /** Generation output → validated expression ready for repo.expressions.create. */
 export function buildExpression(output: GenerationOutput, ctx: BuildContext): { expression: BuiltExpression; issues: Issue[] } {
   const sig = signatureToParams(ctx.signature.axes);
   const props = ctx.props ?? paramsToProps(sig.playback);
   const { params } = propsToParams(props, ctx.signature.axes);
-  const recipe = validateRecipe(output.motion, ctx.structure, params);
+  const mixed = output.motion.steps.some((s) => s.behavior === MOVE) ? buildMoves(output.motion.steps, ctx.structure, params) : null;
+  const recipe = mixed ?? validateRecipe(output.motion, ctx.structure, params);
+  const clip = mixed?.compiled?.clip;
   // Cue times run on the playback clock (the scheduler divides by speed), so clamp to the unscaled length.
-  const { duration } = sampleRecipe(recipe.recipe, { ...params, speed: 1 }, 10);
+  const duration = clip?.duration ?? sampleRecipe(recipe.recipe, { ...params, speed: 1 }, 10).duration;
   const face = validateFace(output.face);
   const sound = validateSound(output.sound.cues, { duration, maxCues: sig.sound.maxCues, pitchSt: sig.sound.pitchSt });
   const name = sanitizeName(output.name, output.currentStatus);
@@ -37,8 +67,8 @@ export function buildExpression(output: GenerationOutput, ctx: BuildContext): { 
       components: ctx.components ?? [],
       pattern: ctx.pattern ?? "",
       references: ctx.references ?? [],
-      motion: { mode: "recipe", recipe: recipe.recipe, props },
-      face: face.face,
+      motion: clip ? { mode: "clip", recipe: recipe.recipe, clip, props } : { mode: "recipe", recipe: recipe.recipe, props },
+      face: mixed?.compiled ? moveFace(face.face, recipe.recipe, mixed.compiled.starts) : face.face,
       sound: { cues: sound.cues },
       signatureSnapshot: ctx.signature,
     },

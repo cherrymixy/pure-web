@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { PURE_DEFAULT_SIGNATURE } from "@/data/signature";
-import { STRINGS } from "@/data/strings";
+import { STRINGS, fmt } from "@/data/strings";
 import { buildExpression, type BuiltExpression } from "../expression/build";
 import { clipFromDirect } from "../expression/direct";
 import { FLAGS } from "../env";
@@ -125,6 +125,7 @@ export async function runGeneration(opts: {
   const textRefs = [cached ? visual.map((r) => r.summary).join(" ") : undefined, motionRefs].filter(Boolean).join("; ") || undefined;
 
   await report(2, 30);
+  const settings = await repo.settings.get();
   const request = {
     prompt: input.prompt,
     currentStatus: input.currentStatus,
@@ -136,13 +137,14 @@ export async function runGeneration(opts: {
     // No images to describe: cached summaries and User Data motions go in as text.
     referenceSummary: images.length ? undefined : textRefs,
     base: base ? baseText(base) : undefined,
+    // A motion that already has moves stays editable with the flag off.
+    freeMotion: settings.freeMotion || FLAGS.freeMotion || !!base?.motion.steps.some((s) => s.joints),
   };
 
   // Tier 2 (flag): the vision model writes keyframes + recipe in one answer; unusable keyframes → its recipe.
   let output: GenerationOutput | null = null;
   let clip: Clip | null = null;
   let direct: GenerateResult["directClip"];
-  const settings = await repo.settings.get();
   const directImages = cached ? await referenceImages(refs, opts.root) : images;
   if ((settings.directClip || FLAGS.directClip) && directImages.length && client.directClip) {
     const started = Date.now();
@@ -176,6 +178,7 @@ export async function runGeneration(opts: {
     props,
   });
   const { issues } = built;
+  const limits = [...new Set(issues.filter((i) => i.field.startsWith("limit.")).map((i) => i.message))];
   const expression: BuiltExpression = clip ? { ...built.expression, motion: { ...built.expression.motion, mode: "clip", clip } } : built.expression;
 
   // Stop keeps the previous result, even when the fallback finished instantly.
@@ -186,7 +189,7 @@ export async function runGeneration(opts: {
     expressionId: saved.id,
     source: result.source,
     fallbackReason: result.fallbackReason,
-    reasoning: result.output.reasoning,
+    reasoning: limits.length ? `${result.output.reasoning} ${fmt(STRINGS.editor.moveLimited, { limits: limits.join(", ") })}` : result.output.reasoning,
     referenceSummary: result.referenceSummary,
     issues,
     ms: result.ms,

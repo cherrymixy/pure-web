@@ -11,6 +11,7 @@ import { referenceSetFor, type ReferenceChannel } from "@/data/reference-sets";
 import { ROBOT_TYPES } from "@/data/robot-types";
 import { STRINGS, fmt } from "@/data/strings";
 import type { RobotType, UserDataMotion } from "@/lib/models";
+import { hasMoves, recipeToClip } from "@/lib/expression";
 import { api } from "@/lib/ui/api";
 import type { JointState, SimController } from "@/components/sim/sim-controller";
 import { Viewport, type ViewportEvent } from "@/components/sim/Viewport";
@@ -41,7 +42,10 @@ export function MotionDetail({ motion, projects }: { motion: UserDataMotion; pro
   const [paused, setPaused] = useState(false);
   const [ctrlReady, setCtrlReady] = useState(false);
   const ctrl = useRef<SimController | null>(null);
-  const playable = useMemo(() => ({ motion: { mode: "recipe" as const, recipe: { ...motion.preview, loop: true } } }), [motion.preview]);
+  const playable = useMemo(() => {
+    const recipe = { ...motion.preview, loop: true };
+    return { motion: hasMoves(recipe) ? { mode: "clip" as const, recipe, clip: recipeToClip(recipe, {}, PURE_DESK_STRUCTURE) } : { mode: "recipe" as const, recipe } };
+  }, [motion.preview]);
   const behaviors = motion.preview.steps.map((s) => s.behavior);
   // Component rows open the guideline page of the component each simulator step plays for (like the editor's Context)
   const components = [...new Map(behaviors.map((b) => componentForSim(b)).filter((c) => c !== undefined).map((c) => [c.id, c])).values()];

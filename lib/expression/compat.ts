@@ -2,6 +2,7 @@ import type { Channel, Expression, Structure } from "../models";
 import { limitCheck, recipeToClip } from "./clip";
 import { applyBehavior } from "./behavior";
 import { propsToParams } from "./props";
+import { hasMoves } from "./moves";
 import { MAX_DEG_PER_S, jointIds, sampleModelClip } from "./sample";
 import { velocityAllowance } from "./validate";
 
@@ -43,7 +44,7 @@ export function compatibility(expr: Pick<Expression, "motion" | "face" | "sound"
   }
   // Recipes may keep the library's authored snaps (same allowance as validateRecipe); edited clips get 120°/s.
   const allowed =
-    expr.motion.mode === "recipe"
+    expr.motion.mode === "recipe" || hasMoves(expr.motion.recipe)
       ? Math.max(MAX_DEG_PER_S, ...expr.motion.recipe.steps.map((st) => velocityAllowance(st.behavior, target.structure)))
       : MAX_DEG_PER_S;
   for (const [joint, peak] of Object.entries(peaks)) {

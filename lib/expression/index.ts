@@ -2,6 +2,7 @@
 export * from "./validate";
 export * from "./props";
 export * from "./clip";
+export { hasMoves, moveFace } from "./moves";
 export * from "./compat";
 export * from "./purejson";
 export * from "./timing";
