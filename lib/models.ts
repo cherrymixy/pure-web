@@ -221,7 +221,7 @@ export const GuideReportSchema = z.object({
   component: z.string().optional(),
   trigger: z.string(),
   forbidWhen: z.string(),
-  checks: z.array(z.object({ id: z.string(), status: z.enum(["pass", "fixed"]), note: z.string().optional() })),
+  checks: z.array(z.object({ id: z.string(), status: z.enum(["pass", "fixed", "warn"]), note: z.string().optional() })),
 });
 export type GuideReport = z.infer<typeof GuideReportSchema>;
 
@@ -359,6 +359,8 @@ export const SettingsSchema = z.object({
   directClip: z.boolean().optional(),
   /** The model may write its own joint moves between behaviors (default off; env FLAG_FREE_MOTION=1 also turns it on) */
   freeMotion: z.boolean().optional(),
+  /** Several candidates, judged on the joint trajectory (lib/jobs/compose.ts); needs freeMotion (default off; env FLAG_MOTION_LOOP=1) */
+  motionLoop: z.boolean().optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

@@ -109,6 +109,10 @@ export interface GenerationPromptInput {
   base?: string;
   /** Flag freeMotion: the request is a command to carry out, repeated last with its angles */
   freeMotion?: boolean;
+  /** Flag motionLoop: how this candidate should differ, and what to fix in a rewrite */
+  take?: string;
+  previous?: string;
+  problems?: string[];
 }
 
 export function generationUser(input: GenerationPromptInput): string {
@@ -138,6 +142,8 @@ export function generationUser(input: GenerationPromptInput): string {
     parts.push(`Carry out this request literally, part by part, in order: "${input.prompt}"`);
     if (angles.length) parts.push(`Angles in the request: ${angles.join(", ")} degrees. Use exactly these numbers in move steps (positive = left, negative = right), not smaller ones.`);
     const times = [...input.prompt.matchAll(/(\d+(?:\.\d+)?)\s*(?:초|s\b|sec)/gi)].map((m) => m[1]);
+    if (input.take) parts.push(`Direction for this version: ${input.take}`);
+    if (input.problems?.length) parts.push(`Your previous version: ${input.previous}\nIt was played and has these problems: ${input.problems.join("; ")}. Write it again, fix them and keep the rest.`);
     if (times.length) parts.push(`Seconds in the request: ${times.join(", ")}. For a pause (멈춰, 유지, 있어, hold, wait) write it as "hold" of the move before it; for a movement write it as "seconds".`);
   }
   return parts.join("\n");

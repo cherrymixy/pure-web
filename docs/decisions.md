@@ -185,3 +185,4 @@ STEP마다 한 줄. `날짜 · STEP · 결정 · 근거`
 - 2026-12-03 배포본 잡 중복 실행 수정: 새 인스턴스는 5분 넘게 갱신 없는 잡만 이어받음(lib/jobs/orphan.ts). freeMotion "N초 멈춰"는 코드가 hold에 직접 기록(최대 5초)
 - 2026-12-03 freeMotion 요청에 적힌 각도는 코드가 직접 반영(방향·관절은 AI 값, @수정 제외): gpt-4o-mini가 270도를 100도로 쓰는 경우가 있음
 - 2026-12-03 가이드라인 기반 생성: 프롬프트를 data/guideline 본문에서 생성(lib/llm/guideline.ts), MUST 가드레일 검사→교정→알림(lib/expression/guide.ts, 결과는 expression.guide·pure.json), move에 동작 원리 연산자(예비·시선 먼저·곡선·오버슈트·여운·미세 움직임) × 시그니처 × ρ 적용(recipe.grammar 있을 때만, 기존 저장본 불변). 요청에 적힌 각도는 70% ROM 제한 예외(사용자 결정), 반복은 최대 2회. 한계: 응답 시간은 구조상 통과로 표시, 기존 라이브러리 동작엔 연산자 미적용
+- 2026-12-03 모션 시험 세트(data/eval-commands.ts 58개, scripts/eval-motion.ts, 결과 docs/eval): gpt-4o-mini 이전 101 → 새 버전 110 /116. 요청 전체를 읽어낸 경우에만 좌우·회전 횟수 교정(lib/expression/intent.ts), 관절 없는 멈춤 단계는 앞 자세에 합침. 플래그 motionLoop(기본 off, 112/116): 후보 생성 → 궤적 비평 → 다시 쓰기 → 선택. 과정 기록 docs/motion-generation.md

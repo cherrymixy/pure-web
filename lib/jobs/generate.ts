@@ -6,9 +6,11 @@ import { clipFromDirect } from "../expression/direct";
 import { FLAGS } from "../env";
 import { LlmError } from "../llm/client";
 import type { Issue } from "../expression/validate";
-import { demoToOutput, type GenerationClient, type GenerationOutput } from "../llm/generation";
+import { demoToOutput, type GenerationClient, type GenerationOutput, type GenerationResult } from "../llm/generation";
+import { applyAskedTurns, readIntent } from "../expression/intent";
+import { compose, type Selection } from "./compose";
 import { guideNotes } from "../expression/guide";
-import { applyAskedAngles, applyAskedPause, askedAngles } from "../expression/moves";
+import { applyAskedAngles, applyAskedPause, askedAngles, foldPauses } from "../expression/moves";
 import { propsToParams } from "../expression/props";
 import { baseOutput, baseText, refineByWords, refineProps } from "../expression/refine";
 import { sampleRecipe } from "../expression/sample";
@@ -39,6 +41,8 @@ export interface GenerateResult {
   referenceSummary?: string;
   issues: Issue[];
   ms: number;
+  /** Flag motionLoop: the candidates and why one was chosen */
+  selection?: Selection;
   /** STEP 12: present when the directClip flag tried Tier 2 */
   directClip?: { used: boolean; reason?: string; ms: number; issues: number };
 }
@@ -161,9 +165,32 @@ export async function runGeneration(opts: {
       direct = { used: false, reason: err instanceof Error ? err.message : String(err), ms: Date.now() - started, issues: 0 };
     }
   }
+  const asked = askedAngles(input.prompt);
+  /** Model answer → checked expression. In an "@motion" edit a number may be relative ("10도 더"), so the model's angles stay. */
+  const toExpression = (o: GenerationOutput, props = input.props ?? based?.props) => {
+    const plan = foldPauses(o.motion.steps);
+    const literal = base ? plan : applyAskedAngles(applyAskedTurns(plan, readIntent(input.prompt)), asked, input.prompt);
+    return buildExpression({ ...o, motion: { steps: applyAskedPause(literal, input.prompt) } }, {
+      structure: project.structure!,
+      signature,
+      components: input.components,
+      pattern: input.pattern,
+      references: input.references,
+      props,
+      guide: { request: input.prompt, asked, base: base ?? undefined },
+    });
+  };
+  let selection: Selection | undefined;
+  const looped = async (): Promise<GenerationResult> => {
+    const c = await compose({ client, request, structure: project.structure!, build: (r) => toExpression(r.output).expression, signal });
+    selection = c.selection;
+    return c.result;
+  };
   const generated = output
     ? { output, source: "ollama" as const, fallbackReason: undefined, referenceSummary: undefined, ms: direct?.ms ?? 0 }
-    : await client.generate(request, { signal });
+    : (settings.motionLoop || FLAGS.motionLoop) && request.freeMotion && !base
+      ? await looped()
+      : await client.generate(request, { signal });
   // No AI for an "@motion" edit: change the base by the request's words, not an unrelated demo.
   const fallback = base && generated.source === "demo";
   const result = fallback ? { ...generated, output: refineByWords(base, input.prompt) } : generated;
@@ -171,18 +198,7 @@ export async function runGeneration(opts: {
   const props = input.props ?? (based ? (fallback ? refineProps(based.props, input.prompt) : based.props) : undefined);
 
   await report(3, 85);
-  // In an "@motion" edit a number may be relative ("10도 더"), so the model's angles stay.
-  const asked = askedAngles(input.prompt);
-  const steps = applyAskedPause(base ? result.output.motion.steps : applyAskedAngles(result.output.motion.steps, asked), input.prompt);
-  const built = buildExpression({ ...result.output, motion: { steps } }, {
-    structure: project.structure,
-    signature,
-    components: input.components,
-    pattern: input.pattern,
-    references: input.references,
-    props,
-    guide: { request: input.prompt, asked, base: base ?? undefined },
-  });
+  const built = toExpression(result.output, props);
   const { issues } = built;
   const notes = built.expression.guide ? guideNotes(built.expression.guide) : [];
   const limits = [...new Set(issues.filter((i) => i.field.startsWith("limit.")).map((i) => i.message))];
@@ -204,6 +220,7 @@ export async function runGeneration(opts: {
     referenceSummary: result.referenceSummary,
     issues,
     ms: result.ms,
+    ...(selection ? { selection } : {}),
     ...(direct ? { directClip: direct } : {}),
   };
 }

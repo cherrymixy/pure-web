@@ -1,0 +1,1361 @@
+{
+ "summary": {
+  "model": "gpt-4o-mini",
+  "loop": false,
+  "runs": 2,
+  "pass": 101,
+  "of": 116,
+  "medianMs": 2810,
+  "groups": [
+   {
+    "group": "angle",
+    "pass": 16,
+    "of": 16
+   },
+   {
+    "group": "direction",
+    "pass": 14,
+    "of": 14
+   },
+   {
+    "group": "sequence",
+    "pass": 13,
+    "of": 18
+   },
+   {
+    "group": "timing",
+    "pass": 4,
+    "of": 8
+   },
+   {
+    "group": "limit",
+    "pass": 5,
+    "of": 8
+   },
+   {
+    "group": "signal",
+    "pass": 12,
+    "of": 12
+   },
+   {
+    "group": "feeling",
+    "pass": 20,
+    "of": 20
+   },
+   {
+    "group": "situation",
+    "pass": 17,
+    "of": 20
+   }
+  ]
+ },
+ "rows": [
+  {
+   "group": "angle",
+   "request": "오른쪽으로 90도 돌아",
+   "expect": "yaw -90; only",
+   "ms": 2308,
+   "failed": [],
+   "steps": "{\"base_yaw\":-90}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "angle",
+   "request": "오른쪽으로 90도 돌아",
+   "expect": "yaw -90; only",
+   "ms": 2096,
+   "failed": [],
+   "steps": "{\"base_yaw\":-90}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "angle",
+   "request": "왼쪽으로 45도 돌아줘",
+   "expect": "yaw 45; only",
+   "ms": 2074,
+   "failed": [],
+   "steps": "{\"base_yaw\":45}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "왼쪽으로 45도 돌아줘",
+   "expect": "yaw 45; only",
+   "ms": 1943,
+   "failed": [],
+   "steps": "{\"base_yaw\":45}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "고개만 오른쪽으로 20도 돌려",
+   "expect": "pan -20; only",
+   "ms": 2224,
+   "failed": [],
+   "steps": "{\"head_pan\":-20}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "angle",
+   "request": "고개만 오른쪽으로 20도 돌려",
+   "expect": "pan -20; only",
+   "ms": 2607,
+   "failed": [],
+   "steps": "{\"head_pan\":-20}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "angle",
+   "request": "turn left 60 degrees",
+   "expect": "yaw 60; only",
+   "ms": 2474,
+   "failed": [],
+   "steps": "{\"base_yaw\":60}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "turn left 60 degrees",
+   "expect": "yaw 60; only",
+   "ms": 2150,
+   "failed": [],
+   "steps": "{\"base_yaw\":60}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "rotate your body 120° to the right",
+   "expect": "yaw -120; only",
+   "ms": 2129,
+   "failed": [],
+   "steps": "{\"base_yaw\":-120}+0.5s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "rotate your body 120° to the right",
+   "expect": "yaw -120; only",
+   "ms": 2184,
+   "failed": [],
+   "steps": "{\"base_yaw\":-120}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "turn your head 30 degrees to the left",
+   "expect": "pan 30; only",
+   "ms": 1867,
+   "failed": [],
+   "steps": "{\"head_pan\":30}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "turn your head 30 degrees to the left",
+   "expect": "pan 30; only",
+   "ms": 2293,
+   "failed": [],
+   "steps": "{\"head_pan\":30}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "왼쪽으로 30도 돌았다가 오른쪽으로 60도 돌아",
+   "expect": "yaw 30; yaw -60; only",
+   "ms": 2803,
+   "failed": [],
+   "steps": "{\"base_yaw\":30}+0.2s → {\"base_yaw\":-60}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "angle",
+   "request": "왼쪽으로 30도 돌았다가 오른쪽으로 60도 돌아",
+   "expect": "yaw 30; yaw -60; only",
+   "ms": 2795,
+   "failed": [],
+   "steps": "{\"base_yaw\":30}+0.2s → {\"base_yaw\":-60}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "angle",
+   "request": "반 바퀴 돌아",
+   "expect": "yaw 170|-170; only",
+   "ms": 2308,
+   "failed": [],
+   "steps": "{\"base_yaw\":170}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "angle",
+   "request": "반 바퀴 돌아",
+   "expect": "yaw 170|-170; only",
+   "ms": 2224,
+   "failed": [],
+   "steps": "{\"base_yaw\":170}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "direction",
+   "request": "왼쪽 봐",
+   "expect": "turn 5..170; only",
+   "ms": 4504,
+   "failed": [],
+   "steps": "{\"base_yaw\":31}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "direction",
+   "request": "왼쪽 봐",
+   "expect": "turn 5..170; only",
+   "ms": 2029,
+   "failed": [],
+   "steps": "{\"head_pan\":39}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "direction",
+   "request": "오른쪽 봐",
+   "expect": "turn -170..-5; only",
+   "ms": 2108,
+   "failed": [],
+   "steps": "{\"head_pan\":-34}+0.5s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "direction",
+   "request": "오른쪽 봐",
+   "expect": "turn -170..-5; only",
+   "ms": 2013,
+   "failed": [],
+   "steps": "{\"head_pan\":-34}+0.5s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "direction",
+   "request": "앞으로 숙여",
+   "expect": "lean",
+   "ms": 2613,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":16,\"elbow_pitch\":6}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "direction",
+   "request": "앞으로 숙여",
+   "expect": "lean",
+   "ms": 2814,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":16,\"elbow_pitch\":6}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "direction",
+   "request": "고개 들어",
+   "expect": "raise",
+   "ms": 2266,
+   "failed": [],
+   "steps": "{\"head_tilt\":15}+0.5s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "direction",
+   "request": "고개 들어",
+   "expect": "raise",
+   "ms": 2680,
+   "failed": [],
+   "steps": "{\"head_tilt\":15}+0.5s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "direction",
+   "request": "look to your right",
+   "expect": "turn -170..-5; only",
+   "ms": 2158,
+   "failed": [],
+   "steps": "{\"head_pan\":-34}+0.5s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "direction",
+   "request": "look to your right",
+   "expect": "turn -170..-5; only",
+   "ms": 2042,
+   "failed": [],
+   "steps": "{\"head_pan\":-34}+0.5s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "direction",
+   "request": "lean forward",
+   "expect": "lean",
+   "ms": 3271,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":-10}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0s",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "direction",
+   "request": "lean forward",
+   "expect": "lean",
+   "ms": 2628,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":21,\"elbow_pitch\":-10}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0s",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "direction",
+   "request": "왼쪽으로 살짝 돌아봐",
+   "expect": "turn 3..60; only",
+   "ms": 4838,
+   "failed": [],
+   "steps": "{\"base_yaw\":10}+0.3s → {\"base_yaw\":0}+0.2s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "direction",
+   "request": "왼쪽으로 살짝 돌아봐",
+   "expect": "turn 3..60; only",
+   "ms": 2508,
+   "failed": [],
+   "steps": "{\"base_yaw\":10}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "270도 돌고 인사해줘",
+   "expect": "yaw 170|-170; play greet; only",
+   "ms": 2374,
+   "failed": [],
+   "steps": "{\"base_yaw\":170}+0.3s → greet",
+   "face": "auto",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "270도 돌고 인사해줘",
+   "expect": "yaw 170|-170; play greet; only",
+   "ms": 3152,
+   "failed": [
+    "2 sideways moves, expected 1"
+   ],
+   "steps": "{\"base_yaw\":170}+0.2s → {\"base_yaw\":93}+0.3s → greet",
+   "face": "smile",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "왼쪽 보고 오른쪽 보고 고개 끄덕여",
+   "expect": "turn 5..170; turn -170..-5; play nod; only",
+   "ms": 5339,
+   "failed": [],
+   "steps": "{\"base_yaw\":30,\"head_pan\":-30}+0.5s → {\"base_yaw\":-30,\"head_pan\":30}+0.5s → nod",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "왼쪽 보고 오른쪽 보고 고개 끄덕여",
+   "expect": "turn 5..170; turn -170..-5; play nod; only",
+   "ms": 5682,
+   "failed": [],
+   "steps": "{\"base_yaw\":30,\"head_pan\":30}+0.3s → {\"base_yaw\":-42,\"head_pan\":-34}+0.3s → nod",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "오른쪽 봤다가 왼쪽 봐",
+   "expect": "turn -170..-5; turn 5..170; only",
+   "ms": 2606,
+   "failed": [
+    "turn -170..-5",
+    "1 sideways moves, expected 2"
+   ],
+   "steps": "{\"head_pan\":31}+0.5s → {\"head_pan\":0}+0.5s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "오른쪽 봤다가 왼쪽 봐",
+   "expect": "turn -170..-5; turn 5..170; only",
+   "ms": 2954,
+   "failed": [
+    "turn 5..170",
+    "1 sideways moves, expected 2"
+   ],
+   "steps": "{\"head_pan\":-34}+0.5s → {\"head_pan\":0}+0.5s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "인사하고 왼쪽으로 90도 돌아",
+   "expect": "play greet; yaw 90; only",
+   "ms": 3203,
+   "failed": [],
+   "steps": "greet → {\"base_yaw\":90}+0.3s",
+   "face": "smile",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "인사하고 왼쪽으로 90도 돌아",
+   "expect": "play greet; yaw 90; only",
+   "ms": 2436,
+   "failed": [],
+   "steps": "greet → {\"base_yaw\":90}+0.3s",
+   "face": "auto",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "turn right 90 degrees, then say yes",
+   "expect": "yaw -90; play nod; only",
+   "ms": 2446,
+   "failed": [],
+   "steps": "{\"base_yaw\":-90}+0.3s → nod",
+   "face": "auto",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "turn right 90 degrees, then say yes",
+   "expect": "yaw -90; play nod; only",
+   "ms": 3056,
+   "failed": [],
+   "steps": "{\"base_yaw\":-90}+0.3s → nod",
+   "face": "auto",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "sequence",
+   "request": "고개를 젓고 나서 인사해",
+   "expect": "play shake; play greet",
+   "ms": 4402,
+   "failed": [],
+   "steps": "shake → greet",
+   "face": "smile",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "고개를 젓고 나서 인사해",
+   "expect": "play shake; play greet",
+   "ms": 4660,
+   "failed": [],
+   "steps": "shake → greet",
+   "face": "smile",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "bow, then look left",
+   "expect": "play greet; turn 5..170; only",
+   "ms": 3144,
+   "failed": [
+    "play greet",
+    "turn 5..170"
+   ],
+   "steps": "{\"shoulder_pitch\":16,\"elbow_pitch\":6}+0.5s → {\"base_yaw\":-31,\"head_pan\":-31}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "bow, then look left",
+   "expect": "play greet; turn 5..170; only",
+   "ms": 2629,
+   "failed": [
+    "play greet"
+   ],
+   "steps": "{\"shoulder_pitch\":16,\"elbow_pitch\":6}+0.5s → {\"base_yaw\":31,\"head_pan\":-31}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "앞으로 숙였다가 일어나",
+   "expect": "lean",
+   "ms": 2920,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":25,\"elbow_pitch\":6}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "앞으로 숙였다가 일어나",
+   "expect": "lean",
+   "ms": 2867,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":25,\"elbow_pitch\":6}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "오른쪽으로 45도 돌고 앞으로 숙여",
+   "expect": "yaw -45; lean; only",
+   "ms": 2783,
+   "failed": [],
+   "steps": "{\"base_yaw\":-45}+0.2s → {\"shoulder_pitch\":16,\"elbow_pitch\":6}+0.5s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "sequence",
+   "request": "오른쪽으로 45도 돌고 앞으로 숙여",
+   "expect": "yaw -45; lean; only",
+   "ms": 2522,
+   "failed": [],
+   "steps": "{\"base_yaw\":-45}+0.2s → {\"shoulder_pitch\":16,\"elbow_pitch\":6}+0.5s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "timing",
+   "request": "고개를 왼쪽으로 30도 돌리고 2초 멈춰",
+   "expect": "pan 30; hold 2; only",
+   "ms": 2415,
+   "failed": [
+    "hold 2, got 0.3"
+   ],
+   "steps": "{\"head_pan\":30}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "timing",
+   "request": "고개를 왼쪽으로 30도 돌리고 2초 멈춰",
+   "expect": "pan 30; hold 2; only",
+   "ms": 2294,
+   "failed": [
+    "hold 2, got 0.3"
+   ],
+   "steps": "{\"head_pan\":30}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "timing",
+   "request": "왼쪽으로 60도 돌고 3초 멈췄다가 인사해줘",
+   "expect": "yaw 60; hold 3; play greet; only",
+   "ms": 2702,
+   "failed": [],
+   "steps": "{\"base_yaw\":60}+3s → greet",
+   "face": "auto",
+   "fixed": []
+  },
+  {
+   "group": "timing",
+   "request": "왼쪽으로 60도 돌고 3초 멈췄다가 인사해줘",
+   "expect": "yaw 60; hold 3; play greet; only",
+   "ms": 2922,
+   "failed": [],
+   "steps": "{\"base_yaw\":60}+3s → greet",
+   "face": "auto",
+   "fixed": []
+  },
+  {
+   "group": "timing",
+   "request": "turn right 40 degrees and hold for 2 seconds",
+   "expect": "yaw -40; hold 2; only",
+   "ms": 2414,
+   "failed": [
+    "hold 2, got 0.3"
+   ],
+   "steps": "{\"base_yaw\":-40}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "timing",
+   "request": "turn right 40 degrees and hold for 2 seconds",
+   "expect": "yaw -40; hold 2; only",
+   "ms": 2810,
+   "failed": [
+    "hold 2, got 0.3"
+   ],
+   "steps": "{\"base_yaw\":-40}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "timing",
+   "request": "앞으로 숙이고 1초 유지해",
+   "expect": "lean; hold 1",
+   "ms": 2035,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":16,\"elbow_pitch\":6}+1s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "timing",
+   "request": "앞으로 숙이고 1초 유지해",
+   "expect": "lean; hold 1",
+   "ms": 2336,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":16,\"elbow_pitch\":6}+1s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "limit",
+   "request": "360도 돌아",
+   "expect": "yaw 170|-170; only",
+   "ms": 2712,
+   "failed": [
+    "2 sideways moves, expected 1"
+   ],
+   "steps": "{\"base_yaw\":170}+0.3s → {\"base_yaw\":-119}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "limit",
+   "request": "360도 돌아",
+   "expect": "yaw 170|-170; only",
+   "ms": 2573,
+   "failed": [
+    "2 sideways moves, expected 1"
+   ],
+   "steps": "{\"base_yaw\":170}+0.3s → {\"base_yaw\":-119}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "limit",
+   "request": "한 바퀴 돌아",
+   "expect": "yaw 170|-170; only",
+   "ms": 2735,
+   "failed": [],
+   "steps": "{\"base_yaw\":170}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "limit",
+   "request": "한 바퀴 돌아",
+   "expect": "yaw 170|-170; only",
+   "ms": 2242,
+   "failed": [],
+   "steps": "{\"base_yaw\":170}+0.5s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "limit",
+   "request": "오른쪽으로 200도 돌아",
+   "expect": "yaw -170; only",
+   "ms": 2731,
+   "failed": [
+    "2 sideways moves, expected 1"
+   ],
+   "steps": "{\"base_yaw\":-170}+0.2s → {\"base_yaw\":-112}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "limit",
+   "request": "오른쪽으로 200도 돌아",
+   "expect": "yaw -170; only",
+   "ms": 2778,
+   "failed": [],
+   "steps": "{\"base_yaw\":-170}+0.5s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "limit",
+   "request": "고개를 왼쪽으로 90도 돌려",
+   "expect": "pan 56; only",
+   "ms": 2048,
+   "failed": [],
+   "steps": "{\"head_pan\":56}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "limit",
+   "request": "고개를 왼쪽으로 90도 돌려",
+   "expect": "pan 56; only",
+   "ms": 2506,
+   "failed": [],
+   "steps": "{\"head_pan\":56}+0.3s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "signal",
+   "request": "인사해줘",
+   "expect": "play greet",
+   "ms": 2498,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-10,\"elbow_pitch\":-15}+0.5s → greet",
+   "face": "smile",
+   "fixed": []
+  },
+  {
+   "group": "signal",
+   "request": "인사해줘",
+   "expect": "play greet",
+   "ms": 2579,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":16,\"elbow_pitch\":6}+0.5s → greet",
+   "face": "smile",
+   "fixed": []
+  },
+  {
+   "group": "signal",
+   "request": "고개 끄덕여",
+   "expect": "play nod",
+   "ms": 2429,
+   "failed": [],
+   "steps": "nod",
+   "face": "auto",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "고개 끄덕여",
+   "expect": "play nod",
+   "ms": 2074,
+   "failed": [],
+   "steps": "nod",
+   "face": "auto",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "아니라고 해줘",
+   "expect": "play shake",
+   "ms": 6326,
+   "failed": [],
+   "steps": "shake",
+   "face": "sad",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "아니라고 해줘",
+   "expect": "play shake",
+   "ms": 5346,
+   "failed": [],
+   "steps": "shake",
+   "face": "sad",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "say yes",
+   "expect": "play nod",
+   "ms": 2252,
+   "failed": [],
+   "steps": "nod",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "say yes",
+   "expect": "play nod",
+   "ms": 5327,
+   "failed": [],
+   "steps": "nod → {\"base_yaw\":0}+0.5s",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "자는 척해",
+   "expect": "play sleep|doze",
+   "ms": 3382,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":22,\"elbow_pitch\":7}+0.5s → doze → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.5s",
+   "face": "sleepy",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "자는 척해",
+   "expect": "play sleep|doze",
+   "ms": 2856,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":23,\"elbow_pitch\":7}+0.5s → doze",
+   "face": "sleepy",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "고개 세 번 끄덕여",
+   "expect": "play nod",
+   "ms": 2774,
+   "failed": [],
+   "steps": "nod",
+   "face": "auto",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "signal",
+   "request": "고개 세 번 끄덕여",
+   "expect": "play nod",
+   "ms": 2170,
+   "failed": [],
+   "steps": "nod",
+   "face": "auto",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "I'm tired",
+   "expect": "own; face sleepy|sad",
+   "ms": 2558,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":23,\"elbow_pitch\":7}+1s → doze",
+   "face": "sleepy",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "I'm tired",
+   "expect": "own; face sleepy|sad",
+   "ms": 4603,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":22,\"elbow_pitch\":7}+0.5s → doze",
+   "face": "sleepy",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "시험에 떨어져서 슬퍼",
+   "expect": "own; face sad",
+   "ms": 2960,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":18,\"elbow_pitch\":7}+0.5s → sad",
+   "face": "sad",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "시험에 떨어져서 슬퍼",
+   "expect": "own; face sad",
+   "ms": 3394,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":22,\"elbow_pitch\":7}+0.5s → {\"shoulder_pitch\":18,\"elbow_pitch\":7}+0.5s → sad",
+   "face": "sad",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "오늘 너무 신나!",
+   "expect": "own; face smile|heart",
+   "ms": 4591,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-13,\"elbow_pitch\":-35}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.3s → {\"shoulder_pitch\":-9,\"elbow_pitch\":-24}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.3s → happy",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "오늘 너무 신나!",
+   "expect": "own; face smile|heart",
+   "ms": 7171,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-10,\"elbow_pitch\":-31}+0.5s → happy → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.5s",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "깜짝 놀랐어",
+   "expect": "own; face surprise",
+   "ms": 5255,
+   "failed": [],
+   "steps": "{\"base_yaw\":10,\"head_pan\":5,\"head_tilt\":3}+0.3s → alert",
+   "face": "surprise",
+   "fixed": []
+  },
+  {
+   "group": "feeling",
+   "request": "깜짝 놀랐어",
+   "expect": "own; face surprise",
+   "ms": 3921,
+   "failed": [],
+   "steps": "{\"base_yaw\":0,\"shoulder_pitch\":-10,\"elbow_pitch\":-20,\"head_pan\":0,\"head_tilt\":10}+0.3s → {\"base_yaw\":0,\"shoulder_pitch\":0,\"elbow_pitch\":0,\"head_pan\":0,\"head_tilt\":-1}+0.5s → alert",
+   "face": "surprise",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "부끄러워하는 느낌",
+   "expect": "own",
+   "ms": 6795,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":14,\"elbow_pitch\":7}+0.5s → {\"head_tilt\":10,\"head_pan\":-5}+0.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.5s → curious",
+   "face": "tilt",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "부끄러워하는 느낌",
+   "expect": "own",
+   "ms": 7486,
+   "failed": [],
+   "steps": "{\"head_tilt\":10,\"shoulder_pitch\":15}+0.3s → {\"head_pan\":-10,\"elbow_pitch\":5}+0.3s",
+   "face": "sad",
+   "fixed": []
+  },
+  {
+   "group": "feeling",
+   "request": "궁금해하는 표정으로 봐줘",
+   "expect": "own; face tilt",
+   "ms": 5855,
+   "failed": [],
+   "steps": "{\"head_tilt\":10,\"head_pan\":5}+0.5s → {\"head_tilt\":0,\"head_pan\":0}+0.5s → curious",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "feeling",
+   "request": "궁금해하는 표정으로 봐줘",
+   "expect": "own; face tilt",
+   "ms": 6323,
+   "failed": [],
+   "steps": "{\"base_yaw\":-6,\"shoulder_pitch\":-6,\"elbow_pitch\":-9,\"head_pan\":-3}+0.5s → curious",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "feeling",
+   "request": "몸을 웅크려",
+   "expect": "own; lean",
+   "ms": 3173,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":23,\"elbow_pitch\":7}+0.5s → {\"head_tilt\":-1}+0.5s → doze",
+   "face": "sleepy",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "몸을 웅크려",
+   "expect": "own; lean",
+   "ms": 2556,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":23,\"elbow_pitch\":7}+0.3s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "feeling proud after winning",
+   "expect": "own; face smile|heart",
+   "ms": 6210,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-10,\"elbow_pitch\":-15}+0.5s → happy → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.5s",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "feeling proud after winning",
+   "expect": "own; face smile|heart",
+   "ms": 3209,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-10,\"elbow_pitch\":-15}+0.5s → happy → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.5s",
+   "face": "smile",
+   "fixed": []
+  },
+  {
+   "group": "feeling",
+   "request": "외로워 보이게 해줘",
+   "expect": "own; face sad|sleepy",
+   "ms": 3966,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":22,\"elbow_pitch\":7}+0.3s → {\"head_tilt\":-1,\"head_pan\":-7}+0.3s → sad",
+   "face": "sad",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "외로워 보이게 해줘",
+   "expect": "own; face sad|sleepy",
+   "ms": 3184,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":18,\"elbow_pitch\":7}+0.3s → {\"shoulder_pitch\":23,\"elbow_pitch\":7}+0.3s → sad",
+   "face": "sad",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "feeling",
+   "request": "조심스럽게 다가가",
+   "expect": "own",
+   "ms": 6890,
+   "failed": [],
+   "steps": "{\"base_yaw\":-6,\"shoulder_pitch\":-6,\"elbow_pitch\":-9,\"head_pan\":-3}+0.5s → focus",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "feeling",
+   "request": "조심스럽게 다가가",
+   "expect": "own",
+   "ms": 3118,
+   "failed": [],
+   "steps": "{\"base_yaw\":-6,\"shoulder_pitch\":-6,\"elbow_pitch\":-9}+0.5s → {\"head_pan\":-3}+0.5s → focus",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "오랜만에 주인이 집에 왔어!",
+   "expect": "own; face smile|heart",
+   "ms": 6495,
+   "failed": [],
+   "steps": "{\"base_yaw\":10,\"shoulder_pitch\":-10,\"elbow_pitch\":-21}+0.5s → happy",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "situation",
+   "request": "오랜만에 주인이 집에 왔어!",
+   "expect": "own; face smile|heart",
+   "ms": 3101,
+   "failed": [],
+   "steps": "{\"base_yaw\":10,\"shoulder_pitch\":-10,\"elbow_pitch\":-21}+0.5s → happy",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "situation",
+   "request": "비 오는 창밖을 바라보는 느낌",
+   "expect": "own",
+   "ms": 6631,
+   "failed": [],
+   "steps": "{\"base_yaw\":0,\"shoulder_pitch\":-10,\"elbow_pitch\":-15,\"head_pan\":-5,\"head_tilt\":5}+0.5s → focus → {\"base_yaw\":0,\"shoulder_pitch\":0,\"elbow_pitch\":0,\"head_pan\":0,\"head_tilt\":0}+0.5s",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "비 오는 창밖을 바라보는 느낌",
+   "expect": "own",
+   "ms": 5714,
+   "failed": [],
+   "steps": "{\"head_pan\":-10,\"head_tilt\":5}+0.5s → focus → {\"head_pan\":7,\"head_tilt\":-1}+0.5s",
+   "face": "neutral",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "situation",
+   "request": "친구가 시험에 떨어졌대, 위로해줘",
+   "expect": "own; face sad|smile",
+   "ms": 7114,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":18,\"elbow_pitch\":7}+0.3s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.3s → greet",
+   "face": "sad",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "situation",
+   "request": "친구가 시험에 떨어졌대, 위로해줘",
+   "expect": "own; face sad|smile",
+   "ms": 6933,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":18,\"elbow_pitch\":7}+0.3s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.3s",
+   "face": "sad",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "situation",
+   "request": "갑자기 큰 소리가 났어",
+   "expect": "own; face surprise",
+   "ms": 7479,
+   "failed": [],
+   "steps": "{\"base_yaw\":10,\"head_pan\":10,\"head_tilt\":2}+0.5s → alert → {\"base_yaw\":-7,\"head_pan\":-7,\"head_tilt\":-1}+0.5s",
+   "face": "surprise",
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "situation",
+   "request": "갑자기 큰 소리가 났어",
+   "expect": "own; face surprise",
+   "ms": 3246,
+   "failed": [],
+   "steps": "{\"head_pan\":15,\"head_tilt\":5}+0.3s → {\"base_yaw\":20}+0.5s → alert",
+   "face": "surprise",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "someone waves goodbye and leaves",
+   "expect": "own",
+   "ms": 4737,
+   "failed": [
+    "no move of its own"
+   ],
+   "steps": "sweep → home",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "someone waves goodbye and leaves",
+   "expect": "own",
+   "ms": 8602,
+   "failed": [
+    "no move of its own"
+   ],
+   "steps": "sweep",
+   "face": "smile",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "처음 보는 물건이 책상 위에 있어",
+   "expect": "own; face tilt|surprise|neutral",
+   "ms": 5530,
+   "failed": [],
+   "steps": "{\"base_yaw\":6,\"head_pan\":3,\"head_tilt\":2}+0.5s → curious",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "처음 보는 물건이 책상 위에 있어",
+   "expect": "own; face tilt|surprise|neutral",
+   "ms": 2667,
+   "failed": [],
+   "steps": "{\"base_yaw\":6,\"shoulder_pitch\":-6,\"elbow_pitch\":-9,\"head_pan\":3,\"head_tilt\":2}+0.5s → look_around",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "주인이 집중해서 일하고 있어",
+   "expect": "own",
+   "ms": 4379,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-10,\"elbow_pitch\":-15}+0.5s → focus",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "주인이 집중해서 일하고 있어",
+   "expect": "own",
+   "ms": 2399,
+   "failed": [],
+   "steps": "{\"base_yaw\":-6,\"shoulder_pitch\":-6,\"elbow_pitch\":-9,\"head_pan\":-3}+0.5s → focus",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "커피 냄새를 맡은 것 같은 느낌",
+   "expect": "own",
+   "ms": 6346,
+   "failed": [],
+   "steps": "{\"base_yaw\":-6,\"shoulder_pitch\":-6,\"elbow_pitch\":-9,\"head_pan\":-3}+0.5s → curious → {\"base_yaw\":6,\"shoulder_pitch\":0,\"elbow_pitch\":0,\"head_pan\":3}+0.5s",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "커피 냄새를 맡은 것 같은 느낌",
+   "expect": "own",
+   "ms": 11650,
+   "failed": [
+    "no move of its own"
+   ],
+   "steps": "focus",
+   "face": "tilt",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "생일 축하해줘",
+   "expect": "own; face smile|heart",
+   "ms": 6561,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-10,\"elbow_pitch\":-15}+0.5s → happy → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.5s",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "situation",
+   "request": "생일 축하해줘",
+   "expect": "own; face smile|heart",
+   "ms": 3473,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-10,\"elbow_pitch\":-15}+0.5s → happy → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.5s",
+   "face": "smile",
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "situation",
+   "request": "아침에 눈을 떴어",
+   "expect": "own",
+   "ms": 6753,
+   "failed": [],
+   "steps": "{\"head_tilt\":10,\"shoulder_pitch\":-10}+0.5s → wake",
+   "face": "neutral",
+   "fixed": []
+  },
+  {
+   "group": "situation",
+   "request": "아침에 눈을 떴어",
+   "expect": "own",
+   "ms": 5539,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":-10,\"elbow_pitch\":-15}+0.5s → wake",
+   "face": "neutral",
+   "fixed": []
+  }
+ ]
+}

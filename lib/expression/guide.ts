@@ -192,7 +192,7 @@ export function applyGuide(output: GenerationOutput, ctx: GuideContext): { outpu
 }
 
 /** Corrections worth telling (an end hold is too small to mention). */
-export const guideNotes = (report: GuideReport): string[] => report.checks.flatMap((c) => (c.note && c.id !== "gr.end_hold" ? [c.note] : []));
+export const guideNotes = (report: GuideReport): string[] => report.checks.flatMap((c) => (c.note && c.status === "fixed" && c.id !== "gr.end_hold" ? [c.note] : []));
 
 /** ch.sound / ch.common: a cue near a step leads its body part, then ≥ 0.8 s apart and at most 2 per 10 s (seconds on the playback clock). */
 export function spaceCues(cues: SoundCue[], starts: number[] = []): SoundCue[] {

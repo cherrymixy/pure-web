@@ -270,18 +270,60 @@ export function askedAngles(text: string): number[] {
 
 /**
  * The angles in the request win over the model's (it sometimes writes 100 for "270도"); direction and joint stay the model's.
- * Matched in order when there is one angle per move, or a single angle → the first move. Anything else stays as written.
+ * Matched in order when there is one angle per move; a single angle goes to the first move, or the main turn when that is a glance before it. Anything else stays as written.
  */
-export function applyAskedAngles<T extends DraftStep>(steps: T[], asked: number[]): T[] {
-  const biggest = (s: T) => (s.joints ?? []).reduce((best, j, i, all) => (Math.abs(j.angle) > Math.abs(all[best].angle) ? i : best), 0);
-  const moves = steps.flatMap((s, i) => (s.behavior === MOVE && s.joints?.some((j) => j.angle) ? [i] : []));
-  if (!moves.length || (asked.length !== 1 && asked.length !== moves.length)) return steps;
-  return steps.map((s, i) => {
-    const n = asked[moves.indexOf(i)];
-    if (n === undefined || !s.joints) return s;
-    const at = biggest(s);
-    return { ...s, joints: s.joints.map((j, k) => (k === at ? { ...j, angle: Math.sign(j.angle) * n } : j)) };
+const SIDES: string[] = Object.values(ROLES).flatMap((r) => [r.turn, r.gaze ?? ""]);
+const BEND = /숙|들어|들고|기울|젖혀|내리|내려|굽|기대|위|아래|lean|raise|tilt|bend|lift|\bdown\b|\bup\b|\bbow\b/i;
+export function applyAskedAngles<T extends DraftStep>(steps: T[], asked: number[], request = ""): T[] {
+  const bend = BEND.test(request); // "왼쪽 보고 30도 숙여": the number may be the bend's
+  // Angles are absolute: only joints a step really changes can carry the number, the others just keep their pose.
+  const pose: Record<string, number> = {};
+  const changed = steps.map((s) => {
+    if (s.behavior !== MOVE) return [];
+    const moved = (s.joints ?? []).filter((j) => Math.abs(j.angle - (pose[j.joint] ?? 0)) > 0.5);
+    for (const j of moved) pose[j.joint] = j.angle;
+    return moved.filter((j) => j.angle);
   });
+  const moves = changed.flatMap((c, i) => (c.length ? [i] : []));
+  if (!moves.length || (asked.length !== 1 && asked.length !== moves.length)) return steps;
+  // Already there, maybe on a later step ("lean forward, then turn 90 degrees").
+  if (asked.length === 1 && moves.some((i) => changed[i].some((j) => (bend || SIDES.includes(j.joint)) && Math.abs(j.angle) === asked[0]))) return steps;
+  // One angle belongs to the main turn, not to a glance before it.
+  const side = (i: number) => changed[i].filter((j) => SIDES.includes(j.joint)).reduce((a, j) => (Math.abs(j.angle) > Math.abs(a) ? j.angle : a), 0);
+  const away = moves.findIndex((i) => side(i) * side(moves[0]) <= 0); // 0 when the first move doesn't turn
+  const turn = bend ? [] : moves.slice(0, away < 0 ? undefined : away);
+  const main = !turn.length ? moves[0] : turn.reduce((a, b) => (Math.abs(side(b)) > Math.abs(side(a)) ? b : a));
+  const numberOf = (i: number) => (asked.length === 1 ? (i === main ? asked[0] : undefined) : asked[moves.indexOf(i)]);
+  if (asked.length === 1 && moves.some((i) => Math.max(...changed[i].map((j) => Math.abs(j.angle))) === asked[0])) return steps;
+  const fixed: Record<string, [from: number, to: number]> = {};
+  return steps.map((s, i) => {
+    if (s.behavior !== MOVE || !s.joints) return s;
+    const n = numberOf(i);
+    const has = n === undefined || changed[i].some((j) => Math.abs(j.angle) === n);
+    const target = has ? undefined : changed[i].reduce((a, b) => (Math.abs(b.angle) > Math.abs(a.angle) ? b : a));
+    return {
+      ...s,
+      joints: s.joints.map((j) => {
+        if (j === target) {
+          fixed[j.joint] = [j.angle, Math.sign(j.angle) * n!];
+          return { ...j, angle: fixed[j.joint][1] };
+        }
+        const f = fixed[j.joint];
+        if (f && Math.abs(j.angle - f[0]) <= 0.5) return { ...j, angle: f[1] }; // still held: follows the correction
+        delete fixed[j.joint];
+        return j;
+      }),
+    };
+  });
+}
+
+/** Models also write a pause as a move without joints; it belongs to the pose before it, or it would be dropped as empty. */
+export function foldPauses<T extends DraftStep>(steps: T[]): T[] {
+  return steps.reduce<T[]>((out, s) => {
+    const last = out[out.length - 1];
+    if (s.behavior !== MOVE || s.joints?.length || last?.behavior !== MOVE) return [...out, s];
+    return [...out.slice(0, -1), { ...last, hold: Math.max(last.hold ?? 0, s.seconds ?? 0, s.hold ?? 0) }];
+  }, []);
 }
 
 /**

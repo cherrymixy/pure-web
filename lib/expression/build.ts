@@ -6,6 +6,7 @@ import { paramsToProps, propsToParams } from "./props";
 import { faceName } from "./face";
 import { MOVE, MOVE_LIMITS, fitMoves, hasMoves, moveFace, validateMove, type CompiledMoves, type DraftStep } from "./moves";
 import { applyGuide, spaceCues, type GuideContext } from "./guide";
+import { measure, responseLimit } from "./critic";
 import { sampleRecipe } from "./sample";
 import { sanitizeName, validateFace, validateRecipe, validateSound, type Issue } from "./validate";
 
@@ -65,7 +66,7 @@ export function buildExpression(draft: GenerationOutput, ctx: BuildContext): { e
   const name = sanitizeName(output.name, output.currentStatus);
   const issues = [...recipe.issues, ...face.issues, ...sound.issues];
   if (name !== output.name) issues.push({ field: "name", message: `"${output.name}" → "${name}"` });
-  return {
+  const built = {
     expression: {
       name,
       currentStatus: output.currentStatus.trim(),
@@ -80,7 +81,18 @@ export function buildExpression(draft: GenerationOutput, ctx: BuildContext): { e
       signatureSnapshot: ctx.signature,
     },
     issues,
-  };
+  } satisfies { expression: BuiltExpression; issues: Issue[] };
+  if (guided) {
+    // These two can only be checked on the finished trajectory.
+    const m = measure(built.expression, ctx.structure);
+    const warn = (id: string, note: string) => {
+      const c = guided.report.checks.find((x) => x.id === id);
+      if (c?.status === "pass") Object.assign(c, { status: "warn", note });
+    };
+    if (m.tremor && built.expression.motion.recipe.steps.every((s) => s.move)) warn("gr.no_irregular_tremor", "fast uneven swings");
+    if (Number.isFinite(m.response) && m.response > responseLimit(built.expression)) warn("gr.response_time", "first movement after 1 s");
+  }
+  return built;
 }
 
 /** "Make it softer": slower, smaller, softer landing, quieter. */
