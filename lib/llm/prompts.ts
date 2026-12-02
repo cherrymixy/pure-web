@@ -36,6 +36,7 @@ export function freeMotionSystem(structure: Structure): string {
   const robot = robotForSource(structure.source);
   const joints = structure.joints.map((j) => `  ${j.id}, ${j.min} to ${j.max}: ${MOVE_HINTS[j.id] ?? j.label}`).join("\n");
   const yaw = robot.jointKeys.base_yaw;
+  const lean = robot.id === "pure-rover" ? robot.jointKeys.elbow_pitch : robot.jointKeys.base_pitch;
   return `${GENERATION_SYSTEM}
 
 This robot may also make its own movements. A step with "behavior": "move" has no ready-made motion; you write it:
@@ -51,8 +52,10 @@ When to use which:
 - The request is only a feeling or a moment: behaviors are enough; add moves if they make it more fitting.
 - Follow the order of the request and do every part of it. Requests may be Korean: "돌아" = turn, "왼쪽" = left, "오른쪽" = right, "인사" = greet, "고개" = head, "숙여" = lean forward, "들어" = raise, "도" = degrees, "바퀴" = 360 degrees.
 - Write the exact angle that was asked, even when it is over the range; the system limits it and tells the owner. One turn is one step: never split it into two directions to reach a bigger angle.
+- Write name, currentStatus and reasoning in English, also when the request is Korean.
 - The robot returns to the front by itself at the end. Do not add a step for that.
 
+Example, "lean forward and come back up" (앞으로 숙였다가 일어나): steps = [{"behavior":"move","joints":[{"joint":"${lean}","angle":25}],"seconds":1.2,"hold":0.4,"speed":1,"amplitude":1,"repeat":1},{"behavior":"move","joints":[{"joint":"${lean}","angle":0}],"seconds":1.2,"hold":0,"speed":1,"amplitude":1,"repeat":1}]
 Example, "turn left 40 degrees": steps = [{"behavior":"move","joints":[{"joint":"${yaw}","angle":40}],"seconds":0.8,"hold":0.2,"speed":1,"amplitude":1,"repeat":1}]
 Example, "turn right 90 degrees, then say yes": steps = [{"behavior":"move","joints":[{"joint":"${yaw}","angle":-90}],"seconds":1.5,"hold":0.2,"speed":1,"amplitude":1,"repeat":1},{"behavior":"nod","speed":1,"amplitude":1,"repeat":1}]`;
 }
@@ -95,6 +98,8 @@ export interface GenerationPromptInput {
   referenceSummary?: string;
   /** Editor "@motion" edit: the chosen version in one line (lib/expression/refine.ts baseText) */
   base?: string;
+  /** Flag freeMotion: the request is a command to carry out, repeated last with its angles */
+  freeMotion?: boolean;
 }
 
 export function generationUser(input: GenerationPromptInput): string {
@@ -111,12 +116,23 @@ export function generationUser(input: GenerationPromptInput): string {
   if (pattern) parts.push(`Situation: ${pattern.label} — ${pattern.hint}`);
   if (input.referenceSummary) parts.push(`Reference (what the designer showed): ${input.referenceSummary}`);
   if (input.signature) parts.push(`Brand signature: ${signatureText(input.signature)}`);
-  const library = referenceLibraryText(REFERENCE_SETS);
+  // With moves the library would pull a literal command ("turn right 90") back to ready-made behaviors.
+  const library = input.freeMotion ? "" : referenceLibraryText(REFERENCE_SETS);
   if (library) parts.push(`Reference library (what each behavior is modeled on; pick behaviors whose references fit this moment):\n${library}`);
   if (input.structure) {
     parts.push(`Joint ranges (degrees): ${input.structure.joints.map((j) => `${j.id} ${j.min}…${j.max}`).join(", ")}`);
   }
+  if (input.freeMotion) {
+    const angles = askedAngles(input.prompt);
+    parts.push(`Carry out this request literally, part by part, in order: "${input.prompt}"`);
+    if (angles.length) parts.push(`Angles in the request: ${angles.join(", ")} degrees. Use exactly these numbers in move steps (positive = left, negative = right), not smaller ones.`);
+  }
   return parts.join("\n");
+}
+
+/** "270도 돌고", "turn 90 degrees", "45°" → [270] / [90] / [45] */
+export function askedAngles(text: string): number[] {
+  return [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:도(?![가-힣])|도(?=로|만|씩|쯤|정도)|°|deg)/gi)].map((m) => Number(m[1]));
 }
 
 /** One short line per behavior: "doze — face: Cat slow blink; motion: …; sound: …" (titles only, ~15 lines). */

@@ -9,6 +9,7 @@ import { runGeneration } from "../jobs/generate";
 import { FakeClient } from "../llm/fake";
 import { OllamaGeneration, type GenerationOutput } from "../llm/generation";
 import { PURE_ROVER_STRUCTURE } from "@/data/pure-rover";
+import { askedAngles } from "../llm/prompts";
 import type { Db, SavedExpression } from "../models";
 import { LowRepo } from "../repo-lowdb";
 import { buildExpression } from "./build";
@@ -95,6 +96,12 @@ describe("model-written moves", () => {
 });
 
 describe("flag freeMotion", () => {
+  it("reads the angles out of a request", () => {
+    expect(askedAngles("270도 돌고 인사해줘")).toEqual([270]);
+    expect(askedAngles("왼쪽으로 30도만, then 45° and 90 degrees")).toEqual([30, 45, 90]);
+    expect(askedAngles("3도시를 여행, 2초 멈춰")).toEqual([]);
+  });
+
   const run = async (freeMotion: boolean, replies: string[]) => {
     const repo = new LowRepo(new Memory<Db>(), { seed: seedDb });
     await repo.settings.update({ freeMotion });
