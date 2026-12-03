@@ -38,30 +38,22 @@ const SWAP: Partial<Record<string, string>> = { left: "right", right: "left" };
 const mirror = (b: Beat): Beat => ({ ...b, words: b.words.map((w) => ({ ...w, word: w.word.replace(/left|right/, (s) => SWAP[s]!) as Word })) });
 const ANSWER: Partial<Record<Word, Word>> = { approach: "retreat", retreat: "approach", rise: "sink", sink: "rise" };
 const answer = (b: Beat): Beat => ({ ...b, words: b.words.map((w) => ({ ...w, word: ANSWER[w.word] ?? w.word })) });
+const key = (b: Beat) => b.words.map((w) => `${w.word}.${w.size}`).sort().join();
 /** Which way a beat leans: 1 left, −1 right, 0 neither */
 const side = (b: Beat): number => {
   const w = b.words.find((x) => /left|right/.test(x.word));
   return !w ? 0 : w.word.endsWith("left") ? 1 : -1;
 };
 
-const LEVELS: Word[] = ["rise", "approach", "sink", "retreat"];
-/** No two beats of a phrase alike: one the model repeated gets a new height or distance. */
-const vary = (phrase: Beat[]): Beat[] => {
-  const key = (b: Beat) => b.words.map((w) => w.word).sort().join();
-  return phrase.reduce<Beat[]>((out, b) => {
-    if (!out.some((o) => key(o) === key(b))) return [...out, b];
-    const level = LEVELS.find((l) => !b.words.some((w) => w.word === l) && !out.some((o) => o.words.some((w) => w.word === l))) ?? LEVELS[out.length % LEVELS.length];
-    return [...out, { ...b, words: [...b.words.filter((w) => !LEVELS.includes(w.word)), { word: level, size: 1 }] }];
-  }, []);
-};
+/** A 2-beat move: the second beat answers the first; the model's two equal beats would be a held pose, not a move. */
+const move = (one: Beat, two = one): Beat[] => [one, key(two) !== key(one) ? two : side(one) ? mirror(one) : answer(one)];
 
-/** One phrase of beats → phrase, answer, last pose, so the model only has to invent the phrase. */
+/** Dancing is repetition: move A twice, move B twice on an even beat (8 counts), then the last pose. */
 function develop(beats: Beat[]): Beat[] {
-  const phrase = vary(beats.slice(0, PULSE.phrase));
-  const last = beats[PULSE.phrase] ?? { ...phrase[0], words: [{ word: "rise" as Word, size: 1 as const }] };
-  // The mirrored phrase would start on the side the first one ended on: then keep the sides and swap high and low.
-  const turned = side(phrase[phrase.length - 1]) === -side(phrase[0]) && side(phrase[0]) ? phrase.map(answer) : phrase.map(mirror);
-  return [...phrase, ...turned, last];
+  const a = move(beats[0], beats[1]);
+  const b = beats.length >= 4 ? move(beats[2], beats[3]) : a;
+  const last = beats[4] ?? { ...beats[0], words: [{ word: "rise" as Word, size: 1 as const }] };
+  return [...a, ...a, ...b, ...b, last];
 }
 
 /** Lines → steps in this robot's joints. Every line is a whole pose: joints its words don't use go back to rest. */
@@ -97,8 +89,8 @@ export function compileLines(lines: string[], structure: Structure, rhythm: "fre
     const next: Record<string, number> = {};
     for (const { word, size } of b.words) for (const [id, v] of Object.entries(body[word])) if (have.has(id)) next[id] = (next[id] ?? 0) + v[size];
     const end = ++n === moves;
-    // The body keeps the beat also when the line only says high or low.
-    if (pulse && !side(b) && !end && have.has(turn)) next[turn] = n % 2 ? PULSE.sway : -PULSE.sway;
+    // On a beat the whole body swings at least this much, toward the beat's side or else in turn.
+    if (pulse && !end && have.has(turn) && Math.abs(next[turn] ?? 0) < PULSE.sway) next[turn] = (side(b) || (n % 2 ? 1 : -1)) * PULSE.sway;
     for (const id of Object.keys(pose)) next[id] ??= 0;
     for (const id of Object.keys(next)) {
       const [lo, hi] = rangeOf(structure, id);

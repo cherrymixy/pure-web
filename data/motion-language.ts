@@ -63,12 +63,12 @@ export const STOPS = { "pause.s": 0.15, "pause.m": 0.3, "pause.l": 0.5, "hold.s"
 /** Agreed signals (S1): played as they are, never rebuilt from words */
 export const SIGNALS = ["nod", "shake", "greet", "doze"] as const;
 
-/** tok.time.pulse: 120 per minute. A dance is a phrase of 4 beats, its answer and a last pose. */
+/** tok.time.pulse: 120 per minute. A dance is a 2-beat move A and a move B, each played twice in a row (8 counts), then a last pose. */
 export const PULSE = { seconds: 0.5, phrase: 4, sway: 12, maxDelta: 32 } as const;
 
 /** What a known meaning (data/moments.ts) is about, in plain words: the model composes the motion itself. */
 export const BRIEFS: Record<string, string> = {
-  dance: 'a dance. rhythm "pulse": write one phrase of 4 lines, one per beat. Each line has one left or right word (the other side on every beat) and one different height or distance word. Then a 5th line as the proud last pose. The robot develops the phrase by itself',
+  dance: 'a dance. rhythm "pulse". Dancing is one move repeated on the beat. Write exactly 5 lines: move A as 2 lines (beat 1 and beat 2, answering each other: left then right, or down then up), move B as 2 lines (a different move), then the last pose. One or two words per line, sizes .s or .m. The robot repeats each move on the beat by itself',
   sing: "singing: swaying from side to side with the head lifted, then one long lifted note",
   anger: "anger, not sadness: big and sharp. It pushes at the person and freezes, jerks its gaze away, then snaps back even closer and stares for long. Never sinks, never retreats",
   tease: "teasing: comes close, escapes quickly with a cocked head, peeks back",

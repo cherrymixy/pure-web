@@ -19,7 +19,7 @@ export interface BuildContext {
   /** Motion Properties override; default = the signature's playback as slider positions */
   props?: MotionProps;
   /** Generation only: check and correct the plan by the guideline, and move by its grammar */
-  guide?: Pick<GuideContext, "request" | "asked" | "base">;
+  guide?: Pick<GuideContext, "request" | "asked" | "base" | "dance">;
 }
 
 export type BuiltExpression = Omit<Expression, "id" | "projectId" | "version" | "history" | "createdAt">;

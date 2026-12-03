@@ -195,7 +195,7 @@ export async function runGeneration(opts: {
       pattern: input.pattern,
       references: input.references,
       props,
-      guide: { request: input.prompt, asked, base: base ?? undefined },
+      guide: { request: input.prompt, asked, base: base ?? undefined, dance: moments.some((m) => m.id === "dance") },
     });
   };
   let selection: Selection | undefined;

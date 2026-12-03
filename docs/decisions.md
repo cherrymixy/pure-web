@@ -190,3 +190,4 @@ STEP마다 한 줄. `날짜 · STEP · 결정 · 근거`
 - 2026-12-04 방문자 문구 기반 모션 개선: 짧은 첫 호출이 요청의 뜻을 고르고(data/moments.ts, 춤·화남·메롱·안아줘·못 하는 동작 등) 맞는 지침만 계획 호출에 넣음, 얼굴과 '못 하는 것' 설명은 코드가 지정. 스키마에서 넘친 항목은 자르고 빠진 칸은 기본값(재요청 감소). 방문자 시험 19 → 60/60, 기존 명령 112/116 유지, 춤은 6.3 → 9.5초. freeMotion·PURE Desk만, @수정 제외. 화난 얼굴 영상은 없어 surprise로 대신함
 - 2026-12-04 motionLoop을 purebot.space에서 켬(사용자 A/B 3:1:1). 지침이 있는 뜻(data/moments.ts)은 한 번만 생성, 나머지 감정·상황만 후보 3개. 감정·상황 중간값 4.8 → 6.0초, 시험 100/100. 코드 기본값은 off 유지(설정으로 켬). generate 라우트 maxDuration 300초, 다른 인스턴스의 Stop도 저장 전에 반영
 - 2026-12-04 (브랜치 try/motion-language, 로컬) 플래그 motionLanguage: 감정·상황·뜻은 AI가 가이드라인 단어(data/motion-language.ts)로 쓰고 lib/expression/language.ts가 로봇별 관절로 번역. 명령은 각도 방식 유지. 시험 100/100, 춤 생성 10.8→4.2초. 기본 off
+- 2026-12-04 (브랜치 try/motion-language) 춤 = 2박 동작 A·B를 각각 두 번씩 같은 박에 반복(8카운트). 직접 요청한 춤만 gr.repeat_max_2 예외. 사용자 피드백 "스트레칭 같다"

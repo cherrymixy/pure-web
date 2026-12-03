@@ -21,6 +21,8 @@ export interface GuideContext {
   request: string;
   /** Angles written in the request: carried out as asked, also above 70% ROM */
   asked?: number[];
+  /** A dance was asked for: repeating a move on the beat is the point, so its moves are not cut at two */
+  dance?: boolean;
   /** "@motion" edit: sizes it already had stay */
   base?: GenerationOutput;
 }
@@ -142,7 +144,7 @@ export function applyGuide(output: GenerationOutput, ctx: GuideContext): { outpu
     over++;
     return { ...s, repeat: max };
   });
-  const repeats = limitRepeats(steps, (a) => asked.includes(Math.abs(a)), !!base);
+  const repeats = ctx.dance ? { steps, cut: 0 } : limitRepeats(steps, (a) => asked.includes(Math.abs(a)), !!base);
   steps = repeats.steps;
   if (over + repeats.cut) fixed.set("gr.repeat_max_2", "repeats stop at two");
 

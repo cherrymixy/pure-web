@@ -57,9 +57,25 @@ it("a greeting and a nod around a dance both stay", () => {
   expect([steps[0].behavior, steps[9].behavior]).toEqual(["greet", "nod"]);
 });
 
-it("a flat phrase still becomes a dance: no two beats of it alike", () => {
-  const steps = compileLines(["rotate.left.m", "rotate.right.m", "rotate.left.m", "rotate.right.m", "rise.l"], PURE_DESK_STRUCTURE, "pulse");
-  expect(new Set(steps.slice(0, 4).map((s) => JSON.stringify(s.joints))).size).toBe(4);
+it("a dance repeats each move on the beat", () => {
+  const steps = compileLines(["rotate.left.s sink.s", "rotate.right.s sink.s", "track.up.s", "track.down.s", "rise.l"], PURE_DESK_STRUCTURE, "pulse");
+  const pose = (i: number) => JSON.stringify(steps[i].joints);
+  expect([pose(0), pose(1)]).toEqual([pose(2), pose(3)]);
+  expect([pose(4), pose(5)]).toEqual([pose(6), pose(7)]);
+  expect(pose(4)).not.toBe(pose(0));
+  // the second beat answers the first when the model wrote the same one twice
+  expect(compileLines(["sink.s", "sink.s", "rise.l"], PURE_DESK_STRUCTURE, "pulse")[1].joints).not.toEqual(compileLines(["sink.s"], PURE_DESK_STRUCTURE, "pulse")[0].joints);
+});
+
+it("the guide lets a requested dance repeat", async () => {
+  const dance = JSON.stringify({ idea: "dance", rhythm: "pulse", lines: ["rotate.left.s sink.s", "rotate.right.s sink.s", "track.up.s", "track.down.s", "rise.l"], name: "little dance", currentStatus: "I dance.", reasoning: "I dance.", face: { preset: "smile" }, sound: { cues: [] } });
+  const repo = new LowRepo(new Memory<Db>(), { seed: seedDb });
+  await repo.settings.update({ freeMotion: true, motionLanguage: true });
+  const res = await runGeneration({ repo, client: new OllamaGeneration(new FakeClient(['{"moments":["dance"]}', dance])), input: { projectId: "p-test-01", prompt: "춤춰줘" } });
+  const e = await repo.expressions.get(res.expressionId);
+  expect(e.motion.recipe.steps).toHaveLength(9);
+  expect(e.motion.recipe.steps[2].move!.joints).toEqual(e.motion.recipe.steps[0].move!.joints);
+  expect(e.guide?.checks.find((c) => c.id === "gr.repeat_max_2")?.status).toBe("pass");
 });
 
 describe("flag motionLanguage", () => {
