@@ -181,9 +181,10 @@ export async function runGeneration(opts: {
     // One moment with a known face: the model can't contradict it, unless it planned a change of faces ("smile, then get angry").
     const face = !demo && faces.length === 1 && new Set(literal.flatMap((s) => s.face ?? [])).size < 2 ? faces[0] : null;
     const steps = applyAskedPause(face ? literal.map((s) => ({ ...s, face: undefined })) : literal, input.prompt);
+    const voice = !demo && !o.sound.cues.length && moments.find((m) => m.sound)?.sound;
     // A lonely hug is still a warm one: the guide must not swap the face for a sad one.
     const warm = face === "heart" || face === "smile" ? { valence: "positive" as const, component: o.component === "sad" || o.component === "fear" ? undefined : o.component } : {};
-    return buildExpression({ ...o, ...warm, ...(face ? { face: { preset: face } } : {}), motion: { steps } }, {
+    return buildExpression({ ...o, ...warm, ...(face ? { face: { preset: face } } : {}), ...(voice ? { sound: { cues: [{ preset: voice, t: 0 }] } } : {}), motion: { steps } }, {
       structure: project.structure!,
       signature,
       components: input.components,

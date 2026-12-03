@@ -33,6 +33,12 @@ it("a plan without speed, face or sound is completed, not sent back", async () =
   expect(res.source).toBe("ollama");
 });
 
+it("a dance is never silent or blank", async () => {
+  const { e } = await run("춤춰줘", '{"moments":["dance"]}', { ...plan, motion: { steps: [{ ...step, face: undefined }] }, face: undefined, sound: undefined });
+  expect(e.face.preset).toBe("smile");
+  expect(e.sound.cues.map((c) => c.sound)).toEqual(["excited"]);
+});
+
 it("no meaning, or an unusable first answer, leaves the plan as it is", async () => {
   const none = await run("비 오는 창밖", '{"moments":[]}');
   expect(none.fake.calls[1].user).not.toContain("How this robot plays it");

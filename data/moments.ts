@@ -12,6 +12,8 @@ export interface Moment {
   say: string | string[];
   /** Face that carries it; set in code, so the model can't pick an opposite one */
   face?: FaceVideoName;
+  /** Played at the start when the model gave no sound */
+  sound?: string;
   /** What this robot can't do, told to the owner after the explanation */
   cannot?: string;
 }
@@ -28,11 +30,15 @@ export const MOMENTS: Moment[] = [
       `${DANCE}1 base_yaw 16 shoulder_pitch 18; 2 base_yaw -16 shoulder_pitch -10 elbow_pitch -30; 3 base_yaw 16 shoulder_pitch 14 elbow_pitch 0; 4 base_yaw -16 shoulder_pitch -8 elbow_pitch -24; 5 base_yaw 8 head_pan 18; 6 base_yaw -8 head_pan -18; 7 base_yaw 24 head_pan 0; 8 base_yaw -10 elbow_pitch 0; 9 base_yaw 20 shoulder_pitch 16 head_pan -14, hold 0.6.`,
       `${DANCE}1 base_yaw 18 shoulder_pitch 12; 2 base_yaw -18 shoulder_pitch -8; 3 base_yaw 16 shoulder_pitch 12 elbow_pitch -20; 4 base_yaw -18 shoulder_pitch -8 elbow_pitch 0; 5 base_yaw 10 head_pan -18; 6 base_yaw -10 head_pan 18; 7 base_yaw 10 head_pan -18 elbow_pitch -25; 8 base_yaw -10 head_pan 18 elbow_pitch 0; 9 base_yaw 8 head_pan 0 shoulder_pitch -14 elbow_pitch -34 head_tilt 12, hold 0.6.`,
     ],
+    face: "smile",
+    sound: "excited",
   },
   {
     id: "sing",
     means: "singing, humming",
-    say: "Singing: sway slowly from side to side (base_yaw 10, then -10) with the head lifted (elbow_pitch -30, head_tilt 10), then one long lifted note held 1 second. Put sound cues on it. Face smile.",
+    say: "Singing: sway slowly from side to side (base_yaw 10, then -10) with the head lifted (elbow_pitch -30, head_tilt 10), then one long lifted note held 1 second. Put sound cues on it.",
+    face: "smile",
+    sound: "excited",
     cannot: "It has no singing voice, so it uses its robot sounds.",
   },
   {
