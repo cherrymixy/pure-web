@@ -43,6 +43,8 @@ export interface GenerateResult {
   referenceSummary?: string;
   issues: Issue[];
   ms: number;
+  /** Flag motionLanguage: the lines of guideline words the model wrote */
+  script?: string[];
   /** Flag motionLoop: the candidates and why one was chosen */
   selection?: Selection;
   /** STEP 12: present when the directClip flag tried Tier 2 */
@@ -139,6 +141,8 @@ export async function runGeneration(opts: {
   const asks = freeMotion && !base && robotForSource(project.structure.source).id === "pure-desk" && !readIntent(input.prompt).turns;
   const request = {
     moments: asks ? await client.moments?.(input.prompt, { signal }) : undefined,
+    // A command with a side or an angle is said best in angles; everything else in the guideline's words.
+    language: (settings.motionLanguage || FLAGS.motionLanguage) && freeMotion && !base && !readIntent(input.prompt).command,
     prompt: input.prompt,
     currentStatus: input.currentStatus,
     components: input.components,
@@ -236,6 +240,7 @@ export async function runGeneration(opts: {
     referenceSummary: result.referenceSummary,
     issues,
     ms: result.ms,
+    ...(result.script ? { script: result.script } : {}),
     ...(selection ? { selection } : {}),
     ...(direct ? { directClip: direct } : {}),
   };

@@ -15,6 +15,7 @@ export const FLAGS = {
   directClip: process.env.FLAG_DIRECT_CLIP === "1",
   freeMotion: process.env.FLAG_FREE_MOTION === "1",
   motionLoop: process.env.FLAG_MOTION_LOOP === "1",
+  motionLanguage: process.env.FLAG_MOTION_LANGUAGE === "1",
 } as const;
 
 // Demo mode lives in the DB (settings.demoMode), toggled from /dev.

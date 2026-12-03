@@ -50,7 +50,7 @@ export async function compose(opts: {
 
   const top = best();
   if (top.critique.problems.length && top.critique.score < CRITIC.good) {
-    await attempt("rewrite", { previous: baseText(baseOutput(top.built)), problems: top.critique.problems });
+    await attempt("rewrite", { previous: top.result.script?.join(" → ") ?? baseText(baseOutput(top.built)), problems: top.critique.problems });
   }
   const chosen = best();
   return {

@@ -1,5 +1,5 @@
 // Motion generation test set. In-memory DB: nothing is saved and the deployed site is not touched.
-//   npx vite-node --config vitest.config.ts scripts/eval-motion.ts -- --runs 2 --every 3 --set commands|visitors|unseen|fresh --loop --out docs/eval/x.json
+//   npx vite-node --config vitest.config.ts scripts/eval-motion.ts -- --runs 2 --every 3 --set commands|visitors|unseen|fresh --loop --language --out docs/eval/x.json
 // Uses OPENAI_API_KEY when set, else local Ollama.
 import fs from "node:fs";
 import { Memory } from "lowdb";
@@ -24,18 +24,18 @@ const cases = sets[arg("set", "commands") as keyof typeof sets].filter((_, i) =>
 const loop = process.argv.includes("--loop");
 const client = new OllamaGeneration(OPENAI_API_KEY ? new OpenAiClient() : new OllamaClient());
 
-const rows: (EvalCase & { ms: number; failed: string[]; steps: string; face: string; said: string; raw: unknown; fixed?: string[] })[] = [];
+const rows: (EvalCase & { ms: number; failed: string[]; steps: string; face: string; said: string; script?: string[]; raw: unknown; fixed?: string[] })[] = [];
 for (const c of cases) {
   for (let run = 0; run < runs; run++) {
     const repo = new LowRepo(new Memory<Db>(), { seed: seedDb });
-    await repo.settings.update({ freeMotion: true, ...(loop ? { motionLoop: true } : {}) } as never);
+    await repo.settings.update({ freeMotion: true, ...(loop ? { motionLoop: true } : {}), ...(process.argv.includes("--language") ? { motionLanguage: true } : {}) } as never);
     const started = Date.now();
     const res = await runGeneration({ repo, client, input: { projectId: "p-test-01", prompt: c.request } });
     const e = await repo.expressions.get(res.expressionId);
     const failed = res.source === "demo" ? [`demo: ${res.fallbackReason}`] : score(c, e, res.reasoning);
     const steps = e.motion.recipe.steps.map((s) => (s.move ? JSON.stringify(Object.fromEntries(Object.entries(s.move.joints).map(([k, v]) => [k, Math.round(v)]))) + `+${s.move.hold}s` : s.behavior)).join(" → ");
-    rows.push({ ...c, ms: Date.now() - started, failed, steps, face: e.face.preset, said: res.reasoning, raw: { motion: { props: e.motion.props, recipe: e.motion.recipe }, face: e.face, signatureSnapshot: { axes: e.signatureSnapshot.axes } }, fixed: e.guide?.checks.filter((x) => x.status === "fixed").map((x) => x.id) });
-    console.log(failed.length ? "✗" : "✓", c.group, c.request, "|", steps, failed.length ? `| ${failed.join(", ")}` : "");
+    rows.push({ ...c, ms: Date.now() - started, failed, steps, face: e.face.preset, said: res.reasoning, script: res.script, raw: { motion: { props: e.motion.props, recipe: e.motion.recipe }, face: e.face, signatureSnapshot: { axes: e.signatureSnapshot.axes } }, fixed: e.guide?.checks.filter((x) => x.status === "fixed").map((x) => x.id) });
+    console.log(failed.length ? "✗" : "✓", c.group, c.request, "|", res.script?.join(" → ") ?? steps, failed.length ? `| ${failed.join(", ")}` : "");
   }
 }
 const groups = [...new Set(rows.map((r) => r.group))].map((g) => {

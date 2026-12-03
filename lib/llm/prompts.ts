@@ -7,6 +7,7 @@ import { GENERATOR_SOUND_CUES } from "@/data/sound-cues";
 import { REFERENCE_SETS, type ReferenceSet } from "@/data/reference-sets";
 import type { Signature, Structure } from "../models";
 import { MOMENTS, directionOf } from "@/data/moments";
+import { BRIEFS, STOPS, TEMPO, WORDS } from "@/data/motion-language";
 import { MOVE_HINTS } from "@/data/move-hints";
 import { robotForSource } from "../sim/robots";
 import { askedAngles } from "../expression/moves";
@@ -14,6 +15,15 @@ import { confusableText, guidelineText, patternPrinciple, poseText } from "./gui
 
 // Prompt skeleton inherited from _ref app/api/analyze/route.ts:
 // the product is fixed; reason situation → state → movement.
+
+const FACE_PART = `- face.preset: the face video on the screen, one of ${Object.entries(FACE_VIDEOS).map(([id, v]) => `${id} (${v.hint})`).join(", ")}, or ${FACE_AUTO} (${FACE_AUTO_HINT}). The face is always one of these videos; never describe eye shapes or numbers.`;
+const SOUND_PART = `- sound.cues: 0 to 4 cues, each a recorded robot sound — "preset" one of ${GENERATOR_SOUND_CUES.map((c) => `${c.id} (${c.hint}, ${c.durationS}s)`).join(", ")}; "t" = start time in seconds from the beginning.`;
+const RULES_PART = `- Match the situation and the brand signature. Calm moments use few, slow, small steps; lively moments use more energy.
+- currentStatus: one short sentence in the robot's first person describing its state right now.
+- name: two or three everyday words, the way the owner would name this expression. No identifiers, no underscores, no product or robot names.
+- reasoning: exactly one short sentence, told to the owner, describing what the robot does for this moment. Do not restate the request. Do not mention behavior names, speed or amplitude. Do not copy any sentence from these instructions.
+- component: the one guideline component this motion means, only if it clearly fits. valence: positive, neutral or negative.
+- trigger: when the robot should play this, in a few words. forbidWhen: when it must not.`;
 
 export const GENERATION_SYSTEM = `You are the reasoning engine of PURE, a system that designs how a physical AI robot expresses itself.
 Flow: situation → the robot's current state → movement, face and sound.
@@ -23,17 +33,12 @@ The robot is fixed: PURE Desk, a desk robot with five joints (base yaw, shoulder
 Build the expression only from these parts:
 - motion.steps: 1 to 6 steps played in order. "behavior" must be one of: ${SIM_BEHAVIORS.map((c) => c.id).join(", ")}.
   speed 0.5–1.5 (1 = normal), amplitude 0.3–1.3 (1 = normal), repeat 1–3, optional face video per step.
-- face.preset: the face video on the screen, one of ${Object.entries(FACE_VIDEOS).map(([id, v]) => `${id} (${v.hint})`).join(", ")}, or ${FACE_AUTO} (${FACE_AUTO_HINT}). The face is always one of these videos; never describe eye shapes or numbers.
+${FACE_PART}
   Looping behaviors (idle, doze, sleep, sad, sweep, focus) last 5–13 seconds per cycle: give them repeat 1. Keep the whole expression under 15 seconds.
-- sound.cues: 0 to 4 cues, each a recorded robot sound — "preset" one of ${GENERATOR_SOUND_CUES.map((c) => `${c.id} (${c.hint}, ${c.durationS}s)`).join(", ")}; "t" = start time in seconds from the beginning.
+${SOUND_PART}
 
 Rules:
-- Match the situation and the brand signature. Calm moments use few, slow, small steps; lively moments use more energy.
-- currentStatus: one short sentence in the robot's first person describing its state right now.
-- name: two or three everyday words, the way the owner would name this expression. No identifiers, no underscores, no product or robot names.
-- reasoning: exactly one short sentence, told to the owner, describing what the robot does for this moment. Do not restate the request. Do not mention behavior names, speed or amplitude. Do not copy any sentence from these instructions.
-- component: the one guideline component this motion means, only if it clearly fits. valence: positive, neutral or negative.
-- trigger: when the robot should play this, in a few words. forbidWhen: when it must not.
+${RULES_PART}
 - Answer with JSON only.
 
 ${guidelineText()}`;
@@ -79,6 +84,33 @@ Example, "turn left 40 degrees": steps = [{"behavior":"move","joints":[{"joint":
 Example, "turn right 90 degrees, then say yes": steps = [{"behavior":"move","joints":[{"joint":"${yaw}","angle":-90}],"seconds":1.5,"hold":0.2,"speed":1,"amplitude":1,"repeat":1},{"behavior":"nod","speed":1,"amplitude":1,"repeat":1}]`;
 }
 
+/** Flag motionLanguage: the model writes guideline words; lib/expression/language.ts turns them into this robot's joints. */
+export function languageSystem(): string {
+  return `You are the choreographer of PURE, a system that designs how a physical AI robot expresses itself with its body, a small screen face and a speaker.
+You do not control joints. You write motion in the PURE motion language; the robot translates it to its own body.
+
+Answer with: idea, rhythm, lines, name, currentStatus, reasoning, face, sound, component, valence, trigger, forbidWhen.
+- idea: one short sentence: what the robot notices, what it wants, what it does.
+- rhythm: "pulse" only for dancing to a beat, otherwise "free".
+- lines: 2 to 6 strings. Each line is one whole pose: 1 to 3 words, one tempo, one stop (optional). What a line does not say goes back to rest, so repeat a word to keep it.
+  Words, each with a size .s .m or .l:
+${Object.entries(WORDS).map(([w, means]) => `    ${w}: ${means}`).join("\n")}
+  Tempo: ${Object.keys(TEMPO).join(", ")}. Stop after arriving: ${Object.entries(STOPS).map(([k, v]) => `${k} (${v}s)`).join(", ")}.
+  Only these words exist. A line can also be "rest" (straight and still), or one agreed signal alone: nod (yes), shake (no), greet (bow hello), doze (falling asleep). When the request names one of these (say no, pretend to sleep), write that signal as its own line.
+  Example of a line: "approach.s tilt.left.m slow hold.s".
+- Compose one thought: notice → main pose → stillness → let go. One line is the main pose: size .l, the longest stop, and two or three words that agree (posture and gaze, like "sink.l track.down.m tilt.left.s"). Contrast it with the lines before it in size and tempo. A feeling that is heavy is slow, a light one quick.
+- The system adds anticipation, gaze leading the body, arcs, follow-through and breathing, and returns to the front at the end.
+${FACE_PART}
+${SOUND_PART}
+
+Rules:
+${RULES_PART}
+- Write name, currentStatus and reasoning in English, also when the request is Korean.
+- Answer with JSON only.
+
+${guidelineText()}`;
+}
+
 /** STEP 12 Tier 2 (flag directClip): the vision model writes joint keyframes from the reference frames. */
 export function directClipSystem(structure: Structure): string {
   const joints = structure.joints.map((j) => `${j.id} ${j.min}…${j.max}°`).join(", ");
@@ -119,6 +151,8 @@ export interface GenerationPromptInput {
   base?: string;
   /** Flag freeMotion: the request is a command to carry out, repeated last with its angles */
   freeMotion?: boolean;
+  /** Flag motionLanguage: written in guideline words, so no joints and no angles in the prompt */
+  language?: boolean;
   /** Meanings found in the request (data/moments.ts ids) */
   moments?: string[];
   /** Flag motionLoop: how this candidate should differ, and what to fix in a rewrite */
@@ -143,6 +177,13 @@ export function generationUser(input: GenerationPromptInput): string {
   if (pairs.length) parts.push(`Easily confused, keep them apart: ${pairs.join("; ")}`);
   if (input.referenceSummary) parts.push(`Reference (what the designer showed): ${input.referenceSummary}`);
   if (input.signature) parts.push(`Brand signature: ${signatureText(input.signature)}`);
+  if (input.language) {
+    for (const id of input.problems ? [] : input.moments ?? []) if (BRIEFS[id]) parts.push(`This is ${BRIEFS[id]}.`);
+    parts.push(`Do every part of the request, in order: "${input.prompt}"`);
+    if (input.take) parts.push(`Direction for this version: ${input.take}`);
+    if (input.problems?.length) parts.push(`Your previous version: ${input.previous}\nIt was played and has these problems: ${input.problems.join("; ")}. Write it again, fix them and keep the rest.`);
+    return parts.join("\n");
+  }
   // With moves the library would pull a literal command ("turn right 90") back to ready-made behaviors.
   const library = input.freeMotion ? "" : referenceLibraryText(REFERENCE_SETS);
   if (library) parts.push(`Reference library (what each behavior is modeled on; pick behaviors whose references fit this moment):\n${library}`);

@@ -8,10 +8,11 @@ import { SUGGESTED_PROMPTS, type SuggestedPromptId } from "@/data/prompts";
 import { GENERATOR_SOUND_CUES } from "@/data/sound-cues";
 import { OLLAMA_MODEL, OLLAMA_VISION_MODEL } from "../env";
 import { LlmError, type LlmClient } from "./client";
-import { DESCRIBE_SYSTEM, GENERATION_SYSTEM, MOMENTS_SYSTEM, freeMotionSystem, generationUser, type GenerationPromptInput } from "./prompts";
+import { DESCRIBE_SYSTEM, GENERATION_SYSTEM, MOMENTS_SYSTEM, freeMotionSystem, languageSystem, generationUser, type GenerationPromptInput } from "./prompts";
 import { chatValidated } from "./retry";
 import { generateDirectClip, type DirectClipOutput } from "./direct-clip";
 import type { Structure } from "../models";
+import { compileLines, readLine } from "../expression/language";
 import { MOVE, MOVE_LIMITS, type DraftStep } from "../expression/moves";
 
 const ids = <T extends { id: string }>(xs: readonly T[]) => xs.map((x) => x.id) as [string, ...string[]];
@@ -66,6 +67,15 @@ export function freeMotionSchema(structure: Structure): z.ZodType<GenerationOutp
   });
 }
 
+/** Flag motionLanguage: lines of guideline words instead of steps. */
+const LanguageSchema = GenerationOutputSchema.omit({ motion: true }).extend({
+  idea: z.string().optional().catch(undefined),
+  rhythm: z.enum(["free", "pulse"]).catch("free"),
+  lines: atMost(z.string(), MOVE_LIMITS.steps, 1).refine((ls) => (ls as string[]).some((l) => readLine(l)), "no line uses words of the motion language"),
+  face: GenerationOutputSchema.shape.face.catch({ preset: FACE_AUTO }),
+  sound: GenerationOutputSchema.shape.sound.catch({ cues: [] }),
+});
+
 const MomentsSchema = z.object({ moments: z.array(z.string()) });
 const DescribeSchema = z.object({ summary: z.string().min(1) });
 
@@ -86,6 +96,8 @@ export interface GenerationResult {
   retried?: boolean;
   referenceSummary?: string;
   describeMs?: number;
+  /** Flag motionLanguage: the lines the model wrote */
+  script?: string[];
 }
 
 export interface GenerateOptions {
@@ -212,6 +224,19 @@ export class OllamaGeneration implements GenerationClient {
       const call = { user: generationUser({ ...req, referenceSummary }), model: this.model, signal: opts.signal, onDelay: opts.onDelay };
       const recipe = () => chatValidated<GenerationOutput>(this.client, GenerationOutputSchema, { ...call, system: GENERATION_SYSTEM });
       const { structure } = req;
+      if (req.language && structure) {
+        try {
+          const r = await chatValidated(this.client, LanguageSchema, { ...call, system: languageSystem(), temperature: 0.7 });
+          const { idea: _idea, rhythm, lines, ...rest } = r.value;
+          const script = lines as string[];
+          const output = { ...rest, motion: { steps: compileLines(script, structure, req.moments?.includes("dance") ? "pulse" : rhythm) } } as GenerationOutput;
+          return { output, source: "ollama", raw: r.raw, ms: r.ms, model: r.model, retried: r.retried, referenceSummary, describeMs, script };
+        } catch (err) {
+          // Unusable words → joint angles; unreachable / timeout / cancel go on to the demo as before.
+          if (!(err instanceof LlmError && err.kind === "invalid")) throw err;
+          call.user = generationUser({ ...req, language: false, referenceSummary });
+        }
+      }
       const res =
         req.freeMotion && structure
           ? await chatValidated(this.client, freeMotionSchema(structure), { ...call, system: freeMotionSystem(structure), temperature: 0.3 }).catch((err) => {

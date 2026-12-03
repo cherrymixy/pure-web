@@ -77,6 +77,7 @@ export default async function DevPage({ searchParams }: { searchParams: Promise<
         <FlagToggle flag="directClip" initial={!!db.settings.directClip} forced={FLAGS.directClip} />
         <FlagToggle flag="freeMotion" initial={!!db.settings.freeMotion} forced={FLAGS.freeMotion} />
         <FlagToggle flag="motionLoop" initial={!!db.settings.motionLoop} forced={FLAGS.motionLoop} />
+        <FlagToggle flag="motionLanguage" initial={!!db.settings.motionLanguage} forced={FLAGS.motionLanguage} />
         <DirectClipStats jobs={db.jobs} />
       </section>
       </>}

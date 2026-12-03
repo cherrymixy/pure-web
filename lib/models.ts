@@ -361,6 +361,8 @@ export const SettingsSchema = z.object({
   freeMotion: z.boolean().optional(),
   /** Several candidates, judged on the joint trajectory (lib/jobs/compose.ts); needs freeMotion (default off; env FLAG_MOTION_LOOP=1) */
   motionLoop: z.boolean().optional(),
+  /** Feelings and moments are written in guideline words, not joint angles (lib/expression/language.ts); needs freeMotion (default off; env FLAG_MOTION_LANGUAGE=1) */
+  motionLanguage: z.boolean().optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

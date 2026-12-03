@@ -7,6 +7,7 @@ const TEXT = {
   directClip: { env: "FLAG_DIRECT_CLIP", on: "image/video references try Tier 2 keyframes; Match timing uses flow", off: "recipe only (v0.1-logic)" },
   freeMotion: { env: "FLAG_FREE_MOTION", on: "the model may write its own joint moves", off: "library behaviors only" },
   motionLoop: { env: "FLAG_MOTION_LOOP", on: "several candidates, judged on the trajectory (needs freeMotion, up to 4 AI calls)", off: "one candidate" },
+  motionLanguage: { env: "FLAG_MOTION_LANGUAGE", on: "feelings and moments are written in guideline words (needs freeMotion)", off: "joint angles" },
 };
 
 /** Experiment flags in settings (the env variable forces one on). */
