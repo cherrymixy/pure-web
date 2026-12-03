@@ -138,4 +138,9 @@ describe("flag motionLoop", () => {
     expect(res.selection!.candidates.length).toBeGreaterThanOrEqual(3);
     expect(e.motion.recipe.steps.some((s) => s.move)).toBe(true);
   });
+  it("a known meaning is written once", async () => {
+    const { res, fake } = await run("안아줘", [[move({ shoulder_pitch: 26 }, 1, 1)]], ['{"moments":["hug"]}']);
+    expect(fake.calls).toHaveLength(2);
+    expect(res.selection).toBeUndefined();
+  });
 });

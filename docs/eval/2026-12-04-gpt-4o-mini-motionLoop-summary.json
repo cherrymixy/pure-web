@@ -1,0 +1,248 @@
+{
+ "off": {
+  "fresh": {
+   "model": "gpt-4o-mini",
+   "loop": false,
+   "runs": 1,
+   "pass": 11,
+   "of": 12,
+   "medianMs": 5583,
+   "groups": [
+    {
+     "group": "visitor",
+     "pass": 11,
+     "of": 12
+    }
+   ]
+  },
+  "visitors": {
+   "model": "gpt-4o-mini",
+   "loop": false,
+   "runs": 1,
+   "pass": 30,
+   "of": 30,
+   "medianMs": 5041,
+   "groups": [
+    {
+     "group": "visitor",
+     "pass": 30,
+     "of": 30
+    }
+   ]
+  },
+  "commands": {
+   "model": "gpt-4o-mini",
+   "loop": false,
+   "runs": 1,
+   "pass": 56,
+   "of": 58,
+   "medianMs": 3617,
+   "groups": [
+    {
+     "group": "angle",
+     "pass": 8,
+     "of": 8
+    },
+    {
+     "group": "direction",
+     "pass": 7,
+     "of": 7
+    },
+    {
+     "group": "sequence",
+     "pass": 8,
+     "of": 9
+    },
+    {
+     "group": "timing",
+     "pass": 3,
+     "of": 4
+    },
+    {
+     "group": "limit",
+     "pass": 4,
+     "of": 4
+    },
+    {
+     "group": "signal",
+     "pass": 6,
+     "of": 6
+    },
+    {
+     "group": "feeling",
+     "pass": 10,
+     "of": 10
+    },
+    {
+     "group": "situation",
+     "pass": 10,
+     "of": 10
+    }
+   ]
+  }
+ },
+ "all": {
+  "fresh": {
+   "model": "gpt-4o-mini",
+   "loop": true,
+   "runs": 1,
+   "pass": 11,
+   "of": 12,
+   "medianMs": 6290,
+   "groups": [
+    {
+     "group": "visitor",
+     "pass": 11,
+     "of": 12
+    }
+   ]
+  },
+  "visitors": {
+   "model": "gpt-4o-mini",
+   "loop": true,
+   "runs": 1,
+   "pass": 30,
+   "of": 30,
+   "medianMs": 5664,
+   "groups": [
+    {
+     "group": "visitor",
+     "pass": 30,
+     "of": 30
+    }
+   ]
+  },
+  "commands": {
+   "model": "gpt-4o-mini",
+   "loop": true,
+   "runs": 1,
+   "pass": 58,
+   "of": 58,
+   "medianMs": 3642,
+   "groups": [
+    {
+     "group": "angle",
+     "pass": 8,
+     "of": 8
+    },
+    {
+     "group": "direction",
+     "pass": 7,
+     "of": 7
+    },
+    {
+     "group": "sequence",
+     "pass": 9,
+     "of": 9
+    },
+    {
+     "group": "timing",
+     "pass": 4,
+     "of": 4
+    },
+    {
+     "group": "limit",
+     "pass": 4,
+     "of": 4
+    },
+    {
+     "group": "signal",
+     "pass": 6,
+     "of": 6
+    },
+    {
+     "group": "feeling",
+     "pass": 10,
+     "of": 10
+    },
+    {
+     "group": "situation",
+     "pass": 10,
+     "of": 10
+    }
+   ]
+  }
+ },
+ "routed": {
+  "fresh": {
+   "model": "gpt-4o-mini",
+   "loop": true,
+   "runs": 1,
+   "pass": 12,
+   "of": 12,
+   "medianMs": 5736,
+   "groups": [
+    {
+     "group": "visitor",
+     "pass": 12,
+     "of": 12
+    }
+   ]
+  },
+  "visitors": {
+   "model": "gpt-4o-mini",
+   "loop": true,
+   "runs": 1,
+   "pass": 30,
+   "of": 30,
+   "medianMs": 5195,
+   "groups": [
+    {
+     "group": "visitor",
+     "pass": 30,
+     "of": 30
+    }
+   ]
+  },
+  "commands": {
+   "model": "gpt-4o-mini",
+   "loop": true,
+   "runs": 1,
+   "pass": 58,
+   "of": 58,
+   "medianMs": 4339,
+   "groups": [
+    {
+     "group": "angle",
+     "pass": 8,
+     "of": 8
+    },
+    {
+     "group": "direction",
+     "pass": 7,
+     "of": 7
+    },
+    {
+     "group": "sequence",
+     "pass": 9,
+     "of": 9
+    },
+    {
+     "group": "timing",
+     "pass": 4,
+     "of": 4
+    },
+    {
+     "group": "limit",
+     "pass": 4,
+     "of": 4
+    },
+    {
+     "group": "signal",
+     "pass": 6,
+     "of": 6
+    },
+    {
+     "group": "feeling",
+     "pass": 10,
+     "of": 10
+    },
+    {
+     "group": "situation",
+     "pass": 10,
+     "of": 10
+    }
+   ]
+  }
+ }
+}

@@ -202,7 +202,8 @@ export async function runGeneration(opts: {
   };
   const generated = output
     ? { output, source: "ollama" as const, fallbackReason: undefined, referenceSummary: undefined, ms: direct?.ms ?? 0 }
-    : (settings.motionLoop || FLAGS.motionLoop) && request.freeMotion && !base
+    : // A known meaning already has its direction: three takes of it scored the same (docs/motion-generation.md §7).
+      (settings.motionLoop || FLAGS.motionLoop) && request.freeMotion && !base && !moments.length
       ? await looped()
       : await client.generate(request, { signal });
   // No AI for an "@motion" edit: change the base by the request's words, not an unrelated demo.
@@ -219,8 +220,8 @@ export async function runGeneration(opts: {
   const expression: BuiltExpression = clip ? { ...built.expression, motion: { ...built.expression.motion, mode: "clip", clip } } : built.expression;
 
   // Stop keeps the previous result, even when the fallback finished instantly.
-  if (signal?.aborted) throw Object.assign(new Error("canceled"), { code: "CANCELED" });
   await report(4, 95);
+  if (signal?.aborted) throw Object.assign(new Error("canceled"), { code: "CANCELED" });
   const saved = await save(repo, input, expression);
   return {
     expressionId: saved.id,

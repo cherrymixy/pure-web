@@ -4,6 +4,9 @@ import { startJob } from "@/lib/jobs";
 import { MotionPropsSchema, ReferenceSchema } from "@/lib/models";
 import { getRepo } from "@/lib/repo-server";
 
+/** The job runs on after the response (several AI calls with motionLoop); lib/jobs/orphan.ts counts on 300 s. */
+export const maxDuration = 300;
+
 const InputSchema = z.object({
   prompt: z.string().trim().min(1).max(500),
   currentStatus: z.string().max(300).optional(),

@@ -41,6 +41,8 @@ function run(repo: Repo, job: Job): void {
         report: async (p) => {
           if (controller.signal.aborted) return;
           current = await repo.jobs.update(job.id, p);
+          // Stop may have reached another server instance, which can't abort this one.
+          if (current.status === "canceled") controller.abort();
         },
       });
       if (!controller.signal.aborted) await repo.jobs.update(job.id, { status: "done", progress: 100, result });
