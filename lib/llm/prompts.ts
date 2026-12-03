@@ -42,10 +42,10 @@ ${guidelineText()}`;
 export const MOMENTS_SYSTEM = `A person asks a small desk robot to do something. Sort the request by meaning, in any language or wording (slang and typos too):
 - plain-move: turning, looking somewhere, leaning, curling up, raising the head, nodding (끄덕), saying no by shaking the head (젓다, 도리도리, 아니라고), greeting, bowing
 - other-feeling: curious, shy, surprised, happy, sad, proud, lonely, tired, caring, focused
-- situation: something that happens around the robot (someone comes home, a sound, rain, a birthday)
+- situation: something that happens around the robot (someone comes home, a sound, a birthday), weather, or the feeling of watching something through a window
 ${MOMENTS.map((m) => `- ${m.id}: ${m.means}`).join("\n")}
 Answer {"moments": [ids]}: each id the request itself asks for, usually one. When unsure, choose plain-move, other-feeling or situation. A negated one ("don't be angry") is other-feeling.
-Examples: 고개 끄덕여 = ["plain-move"]; 궁금한 표정 = ["other-feeling"]; 몸을 웅크려 = ["plain-move"]; 인사하고 춤춰 = ["plain-move","dance"]; 나한테 화났어? = ["anger"]. Answer with JSON only.`;
+Examples: 고개 끄덕여 = ["plain-move"]; 궁금한 표정 = ["other-feeling"]; 몸을 웅크려 = ["plain-move"]; nod and say yes = ["plain-move"]; 눈 내리는 창밖을 보는 기분 = ["situation"]; 인사하고 춤춰 = ["plain-move","dance"]; 나한테 화났어? = ["anger"]. Answer with JSON only.`;
 
 /** Flag freeMotion: steps may also be joint moves the model writes itself. */
 export function freeMotionSystem(structure: Structure): string {

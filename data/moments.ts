@@ -103,7 +103,7 @@ export const MOMENTS: Moment[] = [
   },
   {
     id: "sky",
-    means: "looking up at the sky or ceiling",
+    means: "told to look UP at the sky, stars or ceiling",
     say: "Look far up: elbow_pitch -70, head_tilt 14, shoulder_pitch -12, seconds 1.2, hold 1.5.",
   },
   {
