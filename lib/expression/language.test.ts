@@ -63,6 +63,9 @@ it("a dance repeats each move on the beat", () => {
   expect([pose(0), pose(1)]).toEqual([pose(2), pose(3)]);
   expect([pose(4), pose(5)]).toEqual([pose(6), pose(7)]);
   expect(pose(4)).not.toBe(pose(0));
+  // body and head swing the same way, as far as one beat allows
+  expect(Math.sign(at(steps[0], "head_pan")!)).toBe(Math.sign(at(steps[0], "base_yaw")!));
+  expect(Math.abs(at(steps[0], "base_yaw")!) + Math.abs(at(steps[0], "head_pan")!)).toBeGreaterThanOrEqual(32);
   // the second beat answers the first when the model wrote the same one twice
   expect(compileLines(["sink.s", "sink.s", "rise.l"], PURE_DESK_STRUCTURE, "pulse")[1].joints).not.toEqual(compileLines(["sink.s"], PURE_DESK_STRUCTURE, "pulse")[0].joints);
 });

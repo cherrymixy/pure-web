@@ -62,6 +62,7 @@ export function compileLines(lines: string[], structure: Structure, rhythm: "fre
   const have = new Set(structure.joints.map((j) => j.id));
   const turn = Object.keys(body["rotate.left"])[0];
   /** Joints that carry left and right: on a beat they swing at most half a beat's travel each way, so every beat crosses over. */
+  const gaze = Object.keys(body["track.left"])[0];
   const sides = new Set(["rotate.left", "track.left", "tilt.left"].flatMap((w) => Object.keys(body[w as Word])));
   const beats: Beat[] = [];
   for (const line of lines) {
@@ -84,13 +85,24 @@ export function compileLines(lines: string[], structure: Structure, rhythm: "fre
   let pose: Record<string, number> = {};
   let n = 0;
   const moves = plan.filter((b) => !b.signal).length;
+  const seen = new Map<Beat, DraftStep>();
   return plan.map((b): DraftStep => {
     if (b.signal) return { behavior: b.signal, speed: 1, amplitude: 1, repeat: 1 };
+    // A repeated beat is the same pose exactly (fitMoves still keeps it under the speed limit).
+    const again = seen.get(b);
+    if (again) {
+      n++;
+      pose = Object.fromEntries(again.joints!.map((j) => [j.joint, j.angle]));
+      return again;
+    }
     const next: Record<string, number> = {};
-    for (const { word, size } of b.words) for (const [id, v] of Object.entries(body[word])) if (have.has(id)) next[id] = (next[id] ?? 0) + v[size];
+    // A dance is seen from across the room: no small words in it.
+    for (const { word, size } of b.words) for (const [id, v] of Object.entries(body[word])) if (have.has(id)) next[id] = (next[id] ?? 0) + v[pulse ? Math.max(size, 1) : size];
     const end = ++n === moves;
     // On a beat the whole body swings at least this much, toward the beat's side or else in turn.
     if (pulse && !end && have.has(turn) && Math.abs(next[turn] ?? 0) < PULSE.sway) next[turn] = (side(b) || (n % 2 ? 1 : -1)) * PULSE.sway;
+    // The head swings with the body: each joint stays under its speed limit, the whole looks twice as wide.
+    if (pulse && !end && gaze !== turn && have.has(gaze) && Math.sign(next[gaze] ?? 0) !== Math.sign(next[turn] ?? 0)) next[gaze] = Math.sign(next[turn] ?? 0) * PULSE.maxDelta / 2;
     for (const id of Object.keys(pose)) next[id] ??= 0;
     for (const id of Object.keys(next)) {
       const [lo, hi] = rangeOf(structure, id);
@@ -100,6 +112,8 @@ export function compileLines(lines: string[], structure: Structure, rhythm: "fre
       next[id] = Math.round(next[id] * 10) / 10;
     }
     pose = next;
-    return { behavior: MOVE, speed: 1, amplitude: 1, repeat: 1, joints: Object.entries(next).map(([joint, angle]) => ({ joint, angle })), seconds: pulse ? PULSE.seconds : b.seconds, hold: pulse ? (end ? Math.max(b.hold, 0.6) : 0) : b.hold };
+    const step: DraftStep = { behavior: MOVE, speed: 1, amplitude: 1, repeat: 1, joints: Object.entries(next).map(([joint, angle]) => ({ joint, angle })), seconds: pulse ? PULSE.seconds : b.seconds, hold: pulse ? (end ? Math.max(b.hold, 0.6) : 0) : b.hold };
+    seen.set(b, step);
+    return step;
   });
 }
