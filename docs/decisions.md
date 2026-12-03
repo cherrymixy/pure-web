@@ -192,3 +192,4 @@ STEP마다 한 줄. `날짜 · STEP · 결정 · 근거`
 - 2026-12-04 (브랜치 try/motion-language, 로컬) 플래그 motionLanguage: 감정·상황·뜻은 AI가 가이드라인 단어(data/motion-language.ts)로 쓰고 lib/expression/language.ts가 로봇별 관절로 번역. 명령은 각도 방식 유지. 시험 100/100, 춤 생성 10.8→4.2초. 기본 off
 - 2026-12-04 (브랜치 try/motion-language) 춤 = 2박 동작 A·B를 각각 두 번씩 같은 박에 반복(8카운트). 직접 요청한 춤만 gr.repeat_max_2 예외. 사용자 피드백 "스트레칭 같다"
 - 2026-12-04 (브랜치 try/motion-language) 춤 폭: 속도 제한(120°/s)은 유지, 고개가 몸과 같은 방향으로 함께 돌고 박자 0.55초, 춤 단어 최소 .m. 머리 이동 약 ±38°, 최고 107°/s
+- 2026-12-04 motionLanguage를 main에 합치고 purebot.space에서 켬(코드 기본값 off). 배포본 확인: 춤 전체 대기 8.2초(이전 약 13초)
