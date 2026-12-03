@@ -22,7 +22,7 @@ import { ApiError, api } from "@/lib/ui/api";
 import { describeChange, describeFields, emptyHistory, pushChange, undoChange, type History } from "@/lib/ui/history";
 import { fileUrl, uploadFile } from "@/lib/ui/upload";
 import { ROBOT_KEY, type JointState, type SimController } from "@/components/sim/sim-controller";
-import { Viewport, type ViewportEvent } from "@/components/sim/Viewport";
+import { Viewport, type PlayableExpression, type ViewportEvent } from "@/components/sim/Viewport";
 import type { LimitEvent } from "@/components/sim/limits";
 import { Icon } from "@/components/ui/icons/icon";
 import { Menu } from "@/components/ui/menu";
@@ -123,6 +123,12 @@ function loadContext(projectId: string, e: Expression | null): EditorContext {
 // limit modal, change chips + Undo, ☰ menu. Timeline and Face/Sound panels arrive in ⑤.
 /** Play bar mute: master gain this far down is silent */
 const MUTE_DB = -120;
+/** On the robot while a motion is being generated: back to the base pose, then the sim idles. An older motion here looked like the result. */
+const RESTING: PlayableExpression = {
+  motion: { mode: "recipe", recipe: { steps: [{ behavior: "home", speed: 1, amplitude: 1, repeat: 1 }], loop: false } },
+  face: { preset: "neutral" },
+  sound: { cues: [] },
+};
 
 /** The bits of the Web Speech API the composer mic uses (not in the TS DOM lib everywhere). */
 interface SpeechRecognizer {
@@ -211,6 +217,9 @@ export function Editor({
   const [history, setHistory] = useState<History<Snapshot>>(emptyHistory);
   const [prompt, setPrompt] = useState("");
   const [job, setJob] = useState<Job | null>(null);
+  /** The request is on its way and has no job yet (a second or more on a slow line) */
+  const [sending, setSending] = useState(false);
+  const busy = sending || running(job);
   const [lastResult, setLastResult] = useState<GenResult | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [limit, setLimit] = useState<LimitEvent | null>(null);
@@ -246,7 +255,7 @@ export function Editor({
   const pendingSeek = useRef<number | null>(null);
   /** Load the current motion again (after its end the sim has moved on to idle): from the start, playing or cued. */
   const recue = (play: boolean) => {
-    setAutoPlay(play);
+    setAutoPlay(play && !busy);
     setCue((c) => c + 1);
   };
   const [context, setContext] = useState<EditorContext>(() => ({
@@ -313,8 +322,23 @@ export function Editor({
     // Props go through signatureParams; saving them must not restart playback (a recipe without behavior).
     // With a behavior the clip is rebuilt when a change is committed (committedVersion).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [expression?.id, cue, isNeutralBehavior(behavior) ? 0 : committedVersion],
+    [expression?.id, cue, busy, isNeutralBehavior(behavior) ? 0 : committedVersion],
   );
+
+  // Generation over: RESTING turned the loop off. While it runs the older motion waits at its start (that is what a Stop leaves).
+  useEffect(() => {
+    if (!busy) {
+      // After the Viewport loaded the motion, whose own loop value would win.
+      if (loop) void ctrl.current?.ready.then(() => ctrl.current?.setLoop(true), () => {});
+      return;
+    }
+    motionDone.current = false;
+    setAutoPlay(false);
+    setPaused(true);
+    setTime((tm) => ({ ...tm, t: 0 }));
+    // only when a generation starts or ends
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [busy]);
 
   // ------------------------------------------------------------ persistence
 
@@ -344,12 +368,13 @@ export function Editor({
 
   /** Show an edited clip at the playhead (paused) without waiting for the save. */
   const showClip = useCallback((c: Clip) => {
+    if (busy) return; // shown when the generation ends
     const t = ctrl.current?.getTime().t ?? 0;
     // Same as playback: the committed Motion Behavior on top of the edited keys
     ctrl.current?.playClip(applyBehavior(c, committed.current.behavior, structure), undefined, { autoplay: false });
     ctrl.current?.seek(Math.min(t, c.duration));
     setPaused(true);
-  }, [structure]);
+  }, [structure, busy]);
 
   /** New baseline after generate / library apply: no undo across expressions. */
   const resetTo = useCallback((e: Expression) => {
@@ -465,7 +490,7 @@ export function Editor({
       if (selectedTrack && isJoint(selectedTrack)) setSelectedTrack(null);
       return;
     }
-    if (!structure.joints.some((j) => j.id === id)) return;
+    if (busy || !structure.joints.some((j) => j.id === id)) return;
     ctrl.current?.pause();
     setPaused(true);
     setSelectedTrack(id);
@@ -592,6 +617,7 @@ export function Editor({
   }
 
   function seekTo(t: number) {
+    if (busy) return;
     if (motionDone.current) {
       pendingSeek.current = t;
       recue(false);
@@ -705,8 +731,9 @@ export function Editor({
         stop = true;
         clearInterval(timer);
       }
+      // The job ends on screen once its motion is loaded, so the older one never plays in between.
+      if (!running(next)) await finish(next).catch(() => toast(STRINGS.lab.toast.failed));
       setJob(next);
-      if (!running(next)) void finish(next);
     }, POLL_MS);
     return () => {
       stop = true;
@@ -720,10 +747,11 @@ export function Editor({
    */
   async function generate(text = prompt, ctx = context, regenerate = false) {
     const p = text.trim();
-    if (!p || running(job)) return;
+    if (!p || busy) return;
     const attachments = regenerate ? (ctx.inputs[0]?.attachments ?? []) : ctx.references;
     setPrompt(regenerate ? p : "");
     setFailure(null);
+    setSending(true);
     try {
       setJob(
         await api<Job>(`/api/projects/${project.id}/generate`, {
@@ -747,6 +775,8 @@ export function Editor({
     } catch (err) {
       setPrompt(p);
       setFailure(err instanceof ApiError ? err.message : String(err));
+    } finally {
+      setSending(false);
     }
   }
 
@@ -993,6 +1023,8 @@ export function Editor({
   // ------------------------------------------------------------ viewport
 
   function onEvent(e: ViewportEvent) {
+    // The play bar belongs to the motion, not to the rest pose and idle shown while generating.
+    if (busy && (e.type === "tick" || e.type === "playing" || e.type === "ended")) return;
     switch (e.type) {
       case "tick":
         // after the end the sim ticks the idle; the play bar stays on the finished motion
@@ -1013,7 +1045,7 @@ export function Editor({
         break;
       case "jointState":
         setJoints(e.joints);
-        setPaused(motionDone.current || (ctrl.current?.isPaused() ?? true));
+        setPaused(busy || motionDone.current || (ctrl.current?.isPaused() ?? true));
         break;
       case "limitExceeded":
         setLimit(e);
@@ -1048,8 +1080,7 @@ export function Editor({
     if (overshoots) setBehavior(nextBehavior);
     await commit({ clip: adjusted.clip, behavior: nextBehavior }, E.limit.autoAdjust);
     toast(overshoots ? E.easingCleared : fmt(E.adjusted, { n: adjusted.changes.length }));
-    setAutoPlay(true);
-    setCue((c) => c + 1);
+    recue(true);
   }
 
   // ------------------------------------------------------------ play bar · composer tools (Figma 452:2414 / 452:2426)
@@ -1096,7 +1127,7 @@ export function Editor({
 
   function togglePlay() {
     const c = ctrl.current;
-    if (!c || !expression) return;
+    if (!c || !expression || busy) return;
     if (motionDone.current) return recue(true);
     const ended = time.duration > 0 && time.t >= time.duration - 0.01;
     if (ended) {
@@ -1133,7 +1164,6 @@ export function Editor({
 
   // ------------------------------------------------------------ render
 
-  const busy = running(job);
   const fmtT = (s: number) => (Number.isFinite(s) ? s.toFixed(2) : "∞");
   const hasChannel = (c: Channel) => structure.channels.includes(c);
   const referencePlayer = activeRef && (
@@ -1176,8 +1206,8 @@ export function Editor({
           controllerRef={ctrl}
           structure={structure}
           signatureParams={params}
-          expression={playable}
-          autoPlay={autoPlay}
+          expression={busy ? RESTING : playable}
+          autoPlay={busy || autoPlay}
           sound={sound}
           mode="editor"
           props={SIMREADY_ASSETS}
@@ -1340,17 +1370,17 @@ export function Editor({
       {/* Bottom stack: play bar 20 above the composer, so it rides up when attach chips make the composer taller */}
       <div className="pointer-events-none absolute bottom-[32px] left-[494px] right-[512px] z-10 flex flex-col items-center gap-[20px]">
       {/* Generating (901:11082 ×2): pill with Stop, centred above the play bar (was a fixed Figma offset that no longer lined up) */}
-      {busy && job && (
+      {busy && (
         <div className="pointer-events-auto flex flex-col items-center gap-[var(--space-8)]">
           <div
             className="anim-rise-in flex items-center gap-[var(--space-16)] rounded-[var(--radius-full)] bg-[var(--neutral-0)] px-[var(--space-24)] py-[var(--space-16)] shadow-[var(--pure-shadow-modal)]"
             data-testid="generating"
-            title={`${job.stepLabel} ${job.progress}%`}
+            title={running(job) ? `${job!.stepLabel} ${job!.progress}%` : undefined}
           >
             <Icon name="spinner" size={20} className="shrink-0 animate-spin text-[var(--home-ink)]" />
             <span className="whitespace-nowrap text-[16px] font-medium leading-[20px] text-[var(--home-ink)]">{E.generating}</span>
-            <span className="sr-only" aria-live="polite">{job.stepLabel} {job.progress}%</span>
-            <button type="button" onClick={stop} className="text-[16px] font-medium leading-[20px] text-[var(--home-ink-3)] hover:text-[var(--home-ink)]">{E.stop}</button>
+            <span className="sr-only" aria-live="polite">{running(job) && `${job!.stepLabel} ${job!.progress}%`}</span>
+            <button type="button" onClick={stop} disabled={!running(job)} className="text-[16px] font-medium leading-[20px] text-[var(--home-ink-3)] hover:text-[var(--home-ink)]">{E.stop}</button>
           </div>
           <div aria-hidden className="anim-pulse h-[4px] w-[240px] rounded-[var(--radius-full)] bg-[var(--primary)]" />
         </div>
@@ -1363,7 +1393,7 @@ export function Editor({
         <span data-testid="time" className="sr-only">{fmtT(time.t)} / {fmtT(time.duration)}</span>
         <button
           type="button"
-          disabled={!expression}
+          disabled={!expression || busy}
           onClick={togglePlay}
           aria-label={paused ? (ended ? E.replay : E.play) : E.pause}
           title={paused ? (ended ? E.replay : E.play) : E.pause}
@@ -1601,7 +1631,7 @@ export function Editor({
             selectedKey={selectedKey}
             onSeek={seekTo}
             onTogglePlay={togglePlay}
-            onLoop={(on) => { setLoop(on); ctrl.current?.setLoop(on); }}
+            onLoop={(on) => { setLoop(on); if (!busy) ctrl.current?.setLoop(on); }}
             onSelectTrack={(track) => { setSelectedTrack(track); if (selectedKey?.track !== track) setSelectedKey(null); }}
             onSelectKey={(key) => { setSelectedKey(key); if (key) setSelectedTrack(key.track); }}
             onAddKey={addTimelineKey}
@@ -1651,8 +1681,8 @@ export function Editor({
         duration={time.duration}
         playing={!paused}
         limitHit={limit !== null}
-        onPlay={() => { ctrl.current?.seek(0); ctrl.current?.play(); setPaused(false); }}
-        onStop={() => { ctrl.current?.pause(); setPaused(true); }}
+        onPlay={() => { if (busy) return; ctrl.current?.seek(0); ctrl.current?.play(); setPaused(false); }}
+        onStop={() => { if (busy) return; ctrl.current?.pause(); setPaused(true); }}
         onExportInstead={() => { setTestOpen(false); setExportOpen("file"); }}
         onClose={() => setTestOpen(false)}
       />
