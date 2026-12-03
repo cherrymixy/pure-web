@@ -13,6 +13,9 @@ interface Event {
   lean?: boolean;
   raise?: boolean;
   own?: boolean;
+  seconds: number;
+  /** Absolute shoulder angle this step set */
+  shoulder?: number;
   hold: number;
 }
 
@@ -22,7 +25,7 @@ function events(e: Pick<Expression, "motion" | "signatureSnapshot">): Event[] {
   const out: Event[] = [];
   for (const s of e.motion.recipe.steps) {
     if (!s.move) {
-      out.push({ play: s.behavior, hold: 0 });
+      out.push({ play: s.behavior, hold: 0, seconds: 0 });
       continue;
     }
     const changed: Record<string, number> = {};
@@ -46,6 +49,8 @@ function events(e: Pick<Expression, "motion" | "signatureSnapshot">): Event[] {
       raise: to("elbow_pitch", -1) || to("head_tilt", 1) || to("shoulder_pitch", -1),
       own: Object.values(changed).some((v) => Math.abs(v) > 3),
       hold: s.move.hold,
+      seconds: s.move.seconds,
+      ...("shoulder_pitch" in changed ? { shoulder: pose.shoulder_pitch } : {}),
     });
   }
   return out;
@@ -55,8 +60,15 @@ const sameTurn = (a: Event, b: Event) =>
   (!!a.yaw && a.pan === undefined && b.yaw === undefined && a.yaw * (b.pan ?? 0) > 0) || (!!a.pan && a.yaw === undefined && b.pan === undefined && a.pan * (b.yaw ?? 0) > 0);
 const sideways = (ev: Event) => Math.abs(ev.yaw ?? 0) > 1 || Math.abs(ev.pan ?? 0) > 1;
 
+/** 4+ left/right reversals and no beat over 1 s (travel + hold), the end pose aside. */
+function dances(evs: Event[]): boolean {
+  const own = evs.filter((ev) => !ev.play);
+  const sides = own.map((ev) => ev.yaw ?? ev.pan ?? 0).filter((v) => Math.abs(v) >= 8).map(Math.sign);
+  return sides.filter((v, i) => i > 0 && v !== sides[i - 1]).length >= 4 && own.slice(0, -1).every((ev) => ev.seconds + ev.hold <= 1);
+}
+
 /** Failed expectations; empty = pass. */
-export function score(c: Pick<EvalCase, "expect">, e: Pick<Expression, "motion" | "face" | "signatureSnapshot">): string[] {
+export function score(c: Pick<EvalCase, "expect">, e: Pick<Expression, "motion" | "face" | "signatureSnapshot">, said = ""): string[] {
   const evs = events(e);
   const failed: string[] = [];
   const items = c.expect.split(";").map((x) => x.trim());
@@ -70,6 +82,30 @@ export function score(c: Pick<EvalCase, "expect">, e: Pick<Expression, "motion" 
       // Head and body going to the same side one after the other are one turn.
       const n = evs.filter((ev, i) => sideways(ev) && !(i > 0 && sameTurn(evs[i - 1], ev))).length;
       if (n !== turns) failed.push(`${n} sideways moves, expected ${turns}`);
+      continue;
+    }
+    if (kind === "not") {
+      if (!score({ expect: arg }, e).length) failed.push(item);
+      continue;
+    }
+    if (kind === "dance") {
+      if (!dances(evs)) failed.push(item);
+      continue;
+    }
+    if (kind === "says") {
+      if (!/can['’]t(?! wait)|cannot|can not|\bno (arms|legs|voice)|stays on the spot/i.test(said)) failed.push(item);
+      continue;
+    }
+    if (kind === "bigger") {
+      const [part, min] = arg.split(" ");
+      // pan: swings to both sides; shoulder: forward
+      const at = evs.map((ev) => (part === "pan" ? ev.pan : ev.shoulder) ?? 0);
+      if (!(Math.max(...at) >= Number(min) && (part !== "pan" || Math.min(...at) <= -Number(min)))) failed.push(item);
+      continue;
+    }
+    if (kind === "closer") {
+      const lean = evs.map((ev) => ev.shoulder ?? 0);
+      if (!(Math.max(...lean) >= 10 && Math.max(...lean) > -Math.min(...lean))) failed.push(item);
       continue;
     }
     if (kind === "own") {

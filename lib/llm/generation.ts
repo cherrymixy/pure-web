@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { COMPONENTS, componentOf, type ComponentSim } from "@/data/components";
+import { MOMENTS } from "@/data/moments";
 import { SIM_BEHAVIORS } from "@/data/sim-behaviors";
 import { COMPONENT_DEMOS, PROMPT_DEMOS, type DemoExpression } from "@/data/demo-recipes";
-import { FACE_NAMES } from "@/data/face-videos";
+import { FACE_AUTO, FACE_NAMES } from "@/data/face-videos";
 import { SUGGESTED_PROMPTS, type SuggestedPromptId } from "@/data/prompts";
 import { GENERATOR_SOUND_CUES } from "@/data/sound-cues";
 import { OLLAMA_MODEL, OLLAMA_VISION_MODEL } from "../env";
 import { LlmError, type LlmClient } from "./client";
-import { DESCRIBE_SYSTEM, GENERATION_SYSTEM, freeMotionSystem, generationUser, type GenerationPromptInput } from "./prompts";
+import { DESCRIBE_SYSTEM, GENERATION_SYSTEM, MOMENTS_SYSTEM, freeMotionSystem, generationUser, type GenerationPromptInput } from "./prompts";
 import { chatValidated } from "./retry";
 import { generateDirectClip, type DirectClipOutput } from "./direct-clip";
 import type { Structure } from "../models";
@@ -18,6 +19,9 @@ const BehaviorEnum = z.enum(ids(SIM_BEHAVIORS));
 const FaceEnum = z.enum(FACE_NAMES as unknown as [string, ...string[]]);
 const CueEnum = z.enum(ids(GENERATOR_SOUND_CUES));
 
+/** One item too many is cut off, not a reason to throw the whole plan away and ask again. */
+const atMost = <T extends z.ZodType>(item: T, max: number, min = 0) => z.preprocess((v) => (Array.isArray(v) ? v.slice(0, max) : v), z.array(item).min(min).max(max));
+
 /**
  * What the model returns (PRD §6 rule 6, Tier 1 recipe). Only names are enforced here;
  * numeric ranges are clamped by lib/expression validation (STEP 8), not rejected.
@@ -27,13 +31,10 @@ export const GenerationOutputSchema = z.object({
   currentStatus: z.string().min(1),
   reasoning: z.string().min(1),
   motion: z.object({
-    steps: z
-      .array(z.object({ behavior: BehaviorEnum, speed: z.number(), amplitude: z.number(), repeat: z.number(), face: FaceEnum.optional() }))
-      .min(1)
-      .max(6),
+    steps: atMost(z.object({ behavior: BehaviorEnum, speed: z.number(), amplitude: z.number(), repeat: z.number(), face: FaceEnum.optional() }), 6, 1),
   }),
   face: z.object({ preset: FaceEnum }),
-  sound: z.object({ cues: z.array(z.object({ preset: CueEnum, t: z.number() })).max(4) }),
+  sound: z.object({ cues: atMost(z.object({ preset: CueEnum, t: z.number() }), 4) }),
   // Guideline component spec (§7-2); lib/expression/guide.ts fills in what is missing.
   component: z.enum(ids(COMPONENTS)).optional().catch(undefined),
   valence: z.enum(["positive", "neutral", "negative"]).optional().catch(undefined),
@@ -52,14 +53,20 @@ export function freeMotionSchema(structure: Structure): z.ZodType<GenerationOutp
     joints: z.array(z.object({ joint, angle: z.number() })).optional(),
     seconds: z.number().optional(),
     hold: z.number().optional(),
-    speed: z.number(),
-    amplitude: z.number(),
-    repeat: z.number(),
-    face: FaceEnum.optional(),
+    // A move doesn't need these and the model often leaves them out: asking again doubled the wait.
+    speed: z.number().catch(1),
+    amplitude: z.number().catch(1),
+    repeat: z.number().catch(1),
+    face: FaceEnum.optional().catch(undefined),
   });
-  return GenerationOutputSchema.extend({ motion: z.object({ steps: z.array(step).min(1).max(MOVE_LIMITS.steps) }) });
+  return GenerationOutputSchema.extend({
+    motion: z.object({ steps: atMost(step, MOVE_LIMITS.steps, 1) }),
+    face: GenerationOutputSchema.shape.face.catch({ preset: FACE_AUTO }),
+    sound: GenerationOutputSchema.shape.sound.catch({ cues: [] }),
+  });
 }
 
+const MomentsSchema = z.object({ moments: z.array(z.string()) });
 const DescribeSchema = z.object({ summary: z.string().min(1) });
 
 export interface GenerationRequest extends GenerationPromptInput {
@@ -90,6 +97,8 @@ export interface GenerationClient {
   generate(req: GenerationRequest, opts?: GenerateOptions): Promise<GenerationResult>;
   /** STEP 12 Tier 2 (flag directClip): recipe + keyframes from reference frames. Throws on any failure. */
   directClip?(req: GenerationRequest & { images: string[]; structure: Structure }, opts?: GenerateOptions): Promise<{ output: DirectClipOutput; ms: number; model?: string }>;
+  /** What the request means (data/moments.ts ids); [] when the model can't say */
+  moments?(request: string, opts?: GenerateOptions): Promise<string[]>;
   /** Vision step on its own (cached per reference by callers). */
   describe(images: string[], opts?: GenerateOptions): Promise<{ summary: string; ms: number }>;
 }
@@ -173,6 +182,17 @@ export class OllamaGeneration implements GenerationClient {
       temperature: 0.3,
     });
     return { summary: res.value.summary, ms: res.ms };
+  }
+
+  async moments(request: string, opts: GenerateOptions = {}) {
+    try {
+      if (!(await this.client.available())) return [];
+      const res = await chatValidated(this.client, MomentsSchema, { system: MOMENTS_SYSTEM, user: request, model: this.model, signal: opts.signal, temperature: 0, timeoutMs: 5_000 });
+      return res.value.moments.filter((id) => MOMENTS.some((m) => m.id === id));
+    } catch (err) {
+      if (err instanceof LlmError && err.kind === "canceled") throw err;
+      return []; // a nicety: the plan works without it
+    }
   }
 
   /**

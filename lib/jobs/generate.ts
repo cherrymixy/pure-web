@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import { PURE_DEFAULT_SIGNATURE } from "@/data/signature";
+import { MOMENTS } from "@/data/moments";
 import { STRINGS, fmt } from "@/data/strings";
 import { buildExpression, type BuiltExpression } from "../expression/build";
 import { clipFromDirect } from "../expression/direct";
@@ -15,6 +16,7 @@ import { propsToParams } from "../expression/props";
 import { baseOutput, baseText, refineByWords, refineProps } from "../expression/refine";
 import { sampleRecipe } from "../expression/sample";
 import type { Clip, MotionProps, Reference } from "../models";
+import { robotForSource } from "../sim/robots";
 import { UPLOADS_DIR, resolveUpload } from "../paths";
 import type { Repo } from "../repo";
 import { matchScripted, pause } from "./scripted";
@@ -132,7 +134,11 @@ export async function runGeneration(opts: {
 
   await report(2, 30);
   const settings = await repo.settings.get();
+  const freeMotion = settings.freeMotion || FLAGS.freeMotion || !!base?.motion.steps.some((s) => s.joints);
+  // A request that is only turns says everything itself.
+  const asks = freeMotion && !base && robotForSource(project.structure.source).id === "pure-desk" && !readIntent(input.prompt).turns;
   const request = {
+    moments: asks ? await client.moments?.(input.prompt, { signal }) : undefined,
     prompt: input.prompt,
     currentStatus: input.currentStatus,
     components: input.components,
@@ -144,7 +150,7 @@ export async function runGeneration(opts: {
     referenceSummary: images.length ? undefined : textRefs,
     base: base ? baseText(base) : undefined,
     // A motion that already has moves stays editable with the flag off.
-    freeMotion: settings.freeMotion || FLAGS.freeMotion || !!base?.motion.steps.some((s) => s.joints),
+    freeMotion,
   };
 
   // Tier 2 (flag): the vision model writes keyframes + recipe in one answer; unusable keyframes → its recipe.
@@ -166,11 +172,18 @@ export async function runGeneration(opts: {
     }
   }
   const asked = askedAngles(input.prompt);
+  const moments = MOMENTS.filter((m) => request.moments?.includes(m.id));
+  const faces = moments.flatMap((m) => m.face ?? []);
   /** Model answer → checked expression. In an "@motion" edit a number may be relative ("10도 더"), so the model's angles stay. */
-  const toExpression = (o: GenerationOutput, props = input.props ?? based?.props) => {
+  const toExpression = (o: GenerationOutput, props = input.props ?? based?.props, demo = false) => {
     const plan = foldPauses(o.motion.steps);
     const literal = base ? plan : applyAskedAngles(applyAskedTurns(plan, readIntent(input.prompt)), asked, input.prompt);
-    return buildExpression({ ...o, motion: { steps: applyAskedPause(literal, input.prompt) } }, {
+    // One moment with a known face: the model can't contradict it, unless it planned a change of faces ("smile, then get angry").
+    const face = !demo && faces.length === 1 && new Set(literal.flatMap((s) => s.face ?? [])).size < 2 ? faces[0] : null;
+    const steps = applyAskedPause(face ? literal.map((s) => ({ ...s, face: undefined })) : literal, input.prompt);
+    // A lonely hug is still a warm one: the guide must not swap the face for a sad one.
+    const warm = face === "heart" || face === "smile" ? { valence: "positive" as const, component: o.component === "sad" || o.component === "fear" ? undefined : o.component } : {};
+    return buildExpression({ ...o, ...warm, ...(face ? { face: { preset: face } } : {}), motion: { steps } }, {
       structure: project.structure!,
       signature,
       components: input.components,
@@ -198,7 +211,7 @@ export async function runGeneration(opts: {
   const props = input.props ?? (based ? (fallback ? refineProps(based.props, input.prompt) : based.props) : undefined);
 
   await report(3, 85);
-  const built = toExpression(result.output, props);
+  const built = toExpression(result.output, props, result.source === "demo");
   const { issues } = built;
   const notes = built.expression.guide ? guideNotes(built.expression.guide) : [];
   const limits = [...new Set(issues.filter((i) => i.field.startsWith("limit.")).map((i) => i.message))];
@@ -214,6 +227,7 @@ export async function runGeneration(opts: {
     fallbackReason: result.fallbackReason,
     reasoning: [
       result.output.reasoning,
+      ...(result.source === "demo" ? [] : moments).flatMap((m) => m.cannot ?? []),
       ...(limits.length ? [fmt(STRINGS.editor.moveLimited, { limits: limits.join(", ") })] : []),
       ...(notes.length ? [fmt(STRINGS.editor.guideFixed, { notes: notes.join("; ") })] : []),
     ].join(" "),

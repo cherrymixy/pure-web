@@ -6,6 +6,7 @@ import { AXIS_INFO, AXIS_ORDER } from "@/data/signature";
 import { GENERATOR_SOUND_CUES } from "@/data/sound-cues";
 import { REFERENCE_SETS, type ReferenceSet } from "@/data/reference-sets";
 import type { Signature, Structure } from "../models";
+import { MOMENTS, directionOf } from "@/data/moments";
 import { MOVE_HINTS } from "@/data/move-hints";
 import { robotForSource } from "../sim/robots";
 import { askedAngles } from "../expression/moves";
@@ -36,6 +37,15 @@ Rules:
 - Answer with JSON only.
 
 ${guidelineText()}`;
+
+/** A small first call: what the request means, so the planning call gets only the directions it needs (data/moments.ts). */
+export const MOMENTS_SYSTEM = `A person asks a small desk robot to do something. Sort the request by meaning, in any language or wording (slang and typos too):
+- plain-move: turning, looking somewhere, leaning, curling up, raising the head, nodding (끄덕), saying no by shaking the head (젓다, 도리도리, 아니라고), greeting, bowing
+- other-feeling: curious, shy, surprised, happy, sad, proud, lonely, tired, caring, focused
+- situation: something that happens around the robot (someone comes home, a sound, rain, a birthday)
+${MOMENTS.map((m) => `- ${m.id}: ${m.means}`).join("\n")}
+Answer {"moments": [ids]}: each id the request itself asks for, usually one. When unsure, choose plain-move, other-feeling or situation. A negated one ("don't be angry") is other-feeling.
+Examples: 고개 끄덕여 = ["plain-move"]; 궁금한 표정 = ["other-feeling"]; 몸을 웅크려 = ["plain-move"]; 인사하고 춤춰 = ["plain-move","dance"]; 나한테 화났어? = ["anger"]. Answer with JSON only.`;
 
 /** Flag freeMotion: steps may also be joint moves the model writes itself. */
 export function freeMotionSystem(structure: Structure): string {
@@ -109,6 +119,8 @@ export interface GenerationPromptInput {
   base?: string;
   /** Flag freeMotion: the request is a command to carry out, repeated last with its angles */
   freeMotion?: boolean;
+  /** Meanings found in the request (data/moments.ts ids) */
+  moments?: string[];
   /** Flag motionLoop: how this candidate should differ, and what to fix in a rewrite */
   take?: string;
   previous?: string;
@@ -142,6 +154,9 @@ export function generationUser(input: GenerationPromptInput): string {
     parts.push(`Carry out this request literally, part by part, in order: "${input.prompt}"`);
     if (angles.length) parts.push(`Angles in the request: ${angles.join(", ")} degrees. Use exactly these numbers in move steps (positive = left, negative = right), not smaller ones.`);
     const times = [...input.prompt.matchAll(/(\d+(?:\.\d+)?)\s*(?:초|s\b|sec)/gi)].map((m) => m[1]);
+    // A rewrite keeps its own version; a new random direction would be a different motion.
+    const directions = input.problems ? [] : MOMENTS.filter((m) => input.moments?.includes(m.id)).map(directionOf);
+    if (directions.length) parts.push(`How this robot plays it, as move steps (degrees; adapt it to the rest of the request, numbers in the request win):\n${directions.join("\n")}`);
     if (input.take) parts.push(`Direction for this version: ${input.take}`);
     if (input.problems?.length) parts.push(`Your previous version: ${input.previous}\nIt was played and has these problems: ${input.problems.join("; ")}. Write it again, fix them and keep the rest.`);
     if (times.length) parts.push(`Seconds in the request: ${times.join(", ")}. For a pause (멈춰, 유지, 있어, hold, wait) write it as "hold" of the move before it; for a movement write it as "seconds".`);

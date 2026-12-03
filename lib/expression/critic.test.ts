@@ -116,10 +116,10 @@ describe("critic measures the trajectory", () => {
 });
 
 describe("flag motionLoop", () => {
-  const run = async (prompt: string, replies: Step[][]) => {
+  const run = async (prompt: string, replies: Step[][], first: string[] = []) => {
     const repo = new LowRepo(new Memory<Db>(), { seed: seedDb });
     await repo.settings.update({ freeMotion: true, motionLoop: true });
-    const fake = new FakeClient(replies.map((r) => JSON.stringify(out(r))));
+    const fake = new FakeClient([...first, ...replies.map((r) => JSON.stringify(out(r)))]);
     const res = await runGeneration({ repo, client: new OllamaGeneration(fake), input: { projectId: "p-test-01", prompt } });
     return { res, fake, e: await repo.expressions.get(res.expressionId) };
   };
@@ -132,9 +132,9 @@ describe("flag motionLoop", () => {
   });
   it("a feeling: three takes, the best one is kept", async () => {
     const rich = [move({ shoulder_pitch: 14, elbow_pitch: 6, head_pan: -15 }, 2, 1), move({ shoulder_pitch: 4, head_pan: 10 }, 1, 0.5)];
-    const { res, fake, e } = await run("I feel shy", [[b("idle")], rich, [b("curious")], rich]);
-    expect(fake.calls.length).toBeGreaterThanOrEqual(3);
-    expect(new Set(fake.calls.slice(0, 3).map((c) => c.user)).size).toBe(3);
+    const { res, fake, e } = await run("I feel shy", [[b("idle")], rich, [b("curious")], rich], ['{"moments":[]}']);
+    expect(fake.calls.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(fake.calls.slice(1, 4).map((c) => c.user)).size).toBe(3);
     expect(res.selection!.candidates.length).toBeGreaterThanOrEqual(3);
     expect(e.motion.recipe.steps.some((s) => s.move)).toBe(true);
   });

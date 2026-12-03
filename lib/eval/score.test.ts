@@ -24,3 +24,15 @@ it("scores commands in order, with sides, pauses and extra moves", () => {
   expect(score({ expect: "yaw -60; only" }, e([[{ head_pan: -15 }], [{ base_yaw: -60 }]]))).toEqual([]);
   expect(EVAL_CASES.length).toBeGreaterThanOrEqual(55);
 });
+
+it("scores dances, sizes, leaning closer and what must not show", () => {
+  const beat = (yaw: number): [Record<string, number>, number?] => [{ base_yaw: yaw }];
+  expect(score({ expect: "dance" }, e([beat(18), beat(-18), beat(18), beat(-18), beat(30)]))).toEqual([]);
+  expect(score({ expect: "dance" }, e([beat(18), beat(-18)]))).toEqual(["dance"]);
+  expect(score({ expect: "dance" }, e([beat(18), [{ base_yaw: -18 }, 0.5], beat(18), beat(-18), beat(30)]))).toEqual(["dance"]);
+  expect(score({ expect: "not face sad|smile" }, e(["sad"]))).toHaveLength(1);
+  expect(score({ expect: "not face sad|smile; not play shake" }, e(["alert"]))).toEqual([]);
+  expect(score({ expect: "closer" }, e([[{ shoulder_pitch: -20 }], [{ shoulder_pitch: 12 }]]))).toEqual(["closer"]);
+  expect(score({ expect: "closer; bigger shoulder 24" }, e([[{ shoulder_pitch: 26 }]]))).toEqual([]);
+  expect(score({ expect: "says can't" }, e(["nod"]), "I spring up.")).toHaveLength(1);
+});
