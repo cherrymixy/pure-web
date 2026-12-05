@@ -8,11 +8,11 @@ import type {
 
 export type ErrorCode =
   | "VALIDATION" | "NOT_FOUND" | "CONFLICT" | "EXPIRED" | "LOCKED" | "WRONG_PASSWORD"
-  | "TOO_LARGE" | "UNSUPPORTED";
+  | "TOO_LARGE" | "UNSUPPORTED" | "QUOTA";
 
 export const ERROR_STATUS: Record<ErrorCode, number> = {
   VALIDATION: 400, NOT_FOUND: 404, CONFLICT: 409, EXPIRED: 410, LOCKED: 423,
-  WRONG_PASSWORD: 401, TOO_LARGE: 413, UNSUPPORTED: 415,
+  WRONG_PASSWORD: 401, TOO_LARGE: 413, UNSUPPORTED: 415, QUOTA: 429,
 };
 
 export class RepoError extends Error {

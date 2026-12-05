@@ -222,6 +222,7 @@ export function Editor({
   const busy = sending || running(job);
   const [lastResult, setLastResult] = useState<GenResult | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [quotaHit, setQuotaHit] = useState(false);
   const [limit, setLimit] = useState<LimitEvent | null>(null);
   const [joints, setJoints] = useState<JointState[]>([]);
   const [time, setTime] = useState({ t: 0, duration: 0 });
@@ -774,7 +775,8 @@ export function Editor({
       }
     } catch (err) {
       setPrompt(p);
-      setFailure(err instanceof ApiError ? err.message : String(err));
+      if (err instanceof ApiError && err.code === "QUOTA") setQuotaHit(true);
+      else setFailure(err instanceof ApiError ? err.message : String(err));
     } finally {
       setSending(false);
     }
@@ -1648,6 +1650,12 @@ export function Editor({
         <ModalActions>
           <ModalButton onClick={() => router.push("/lab/community")}>{E.failedActions.browse}</ModalButton>
           <ModalButton variant="primary" onClick={() => { setFailure(null); void generate(context.lastPrompt, context, true); }}>{E.failedActions.retry}</ModalButton>
+        </ModalActions>
+      </Modal>
+
+      <Modal open={quotaHit} onClose={() => setQuotaHit(false)} title={E.quota.title} description={E.quota.body}>
+        <ModalActions>
+          <ModalButton variant="primary" onClick={() => setQuotaHit(false)}>{E.quota.ok}</ModalButton>
         </ModalActions>
       </Modal>
 

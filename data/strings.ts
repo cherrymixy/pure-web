@@ -262,6 +262,7 @@ export const STRINGS = {
     undo: "Undo",
     menu: { home: "Lab home", rename: "Rename", changeSignature: "Change signature", test: "Test on robot", export: "Export", delete: "Delete" },
     failed: { title: "Generation failed", body: "Showing a demo result instead. Try again in a moment." },
+    quota: { title: "Daily limit reached", body: "Each device can make 5 motions a day. Come back tomorrow to make more.", ok: "OK" },
     limit: { title: "Joint limit exceeded", autoAdjust: "Auto-adjust", editTimeline: "Edit on timeline" },
     referenceFailed: "Couldn't analyze this reference.",
     suggested: "Try",
