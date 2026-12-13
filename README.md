@@ -342,6 +342,7 @@ docs/             PRD · decisions · checks · deck · readme
 |---|---|
 | **시뮬레이터는 봉인 모듈** | MuJoCo 런타임(`lib/sim`, `components/sim`)은 이식 후 내부를 고치지 않고 `SimController` 하나만 노출해요. UI와 생성 로직이 바뀌어도 재생 엔진은 흔들리지 않아요 |
 | **LLM 출력은 그대로 믿지 않기** | 행동 허용 목록 · 속도 · 진폭 · 반복 클램프 · 관절 한계 · 각속도 · 15초 제한을 거치고, 고친 항목은 하나하나 기록해요 |
+| **공개 배포본은 생성 횟수 제한** | 전시 후 공개용으로 AI 생성을 기기(쿠키)당 하루 5회 · IP당 15회로 막아요. 한국 시간 자정에 초기화되고, 넘으면 안내 모달을 띄워요 |
 | **시연 경로는 죽지 않기** | Ollama가 없거나 응답이 깨지면 항상 데모 레시피로 대체해요. 배포본도 같은 방식이에요 |
 | **디자인 값은 Figma Dev Mode에서** | 색 · 타이포 · 간격은 Figma 변수를 토큰으로 옮겨 쓰고, 스크린샷은 구현 후 비교용으로만 써요 |
 | **콘텐츠와 코드 분리** | 로봇 타입 · 컴포넌트 · 패턴 · 프리셋 · 시드 · 가이드라인 본문 · UI 문구는 모두 `data/`에 있어요 |
@@ -400,7 +401,7 @@ UX 설계와 검증은 셋이 함께 맡고, 제품 · 브랜드 · 인터페이
 | 이름 | 역할 |
 |---|---|
 | **전승아** SeungA Jeon | Sound Effect Design · Visual & UI/GUI Design · Vibe Coding(웹 시뮬레이터 구현) |
-| **최성근** Seonggeun Choi ([@wmit1423-svg](https://github.com/wmit1423-svg)) | Face UI Design · Promotion Video · Project Leading |
+| **최성근** Seonggeun Choi | Face UI Design · Promotion Video · Project Leading |
 | **방태림** Taerim Bang | GUI Design & Prototyping · Product Design · Brand Design |
 | 공통 | UX Design · Validation and QA |
 
