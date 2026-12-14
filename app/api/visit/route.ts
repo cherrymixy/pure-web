@@ -2,7 +2,7 @@ import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { body, handle } from "@/lib/api";
 import { DEVICE_COOKIE } from "@/lib/quota";
-import { logVisit } from "@/lib/visits";
+import { isBot, logVisit } from "@/lib/visits";
 
 /** POST { path, ref }: one page view for the admin page. Uses the same device cookie as the daily quota. */
 export function POST(req: Request) {
@@ -16,7 +16,7 @@ export function POST(req: Request) {
     }
     const h = await headers();
     const city = h.get("x-vercel-ip-city");
-    await logVisit({
+    const visit = {
       t: new Date().toISOString(),
       path: input.path,
       device,
@@ -24,7 +24,8 @@ export function POST(req: Request) {
       country: h.get("x-vercel-ip-country") ?? undefined,
       city: city ? decodeURIComponent(city) : undefined,
       ua: h.get("user-agent")?.slice(0, 200) ?? undefined,
-    });
+    };
+    if (!isBot(visit)) await logVisit(visit);
     return { ok: true };
   });
 }

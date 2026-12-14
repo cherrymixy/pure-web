@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getRepo } from "@/lib/repo-server";
-import { listVisits } from "@/lib/visits";
+import { seedDb } from "@/data/seed";
+import { isBot, listVisits, visitTotals } from "@/lib/visits";
 
 // Admin: who visits and what they type. Gated by middleware (ADMIN_KEY cookie). Times in KST.
 export const dynamic = "force-dynamic";
@@ -18,7 +19,9 @@ function browser(ua = "") {
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ device?: string }> }) {
   const { device } = await searchParams;
-  const [jobs, visits] = await Promise.all([getRepo().jobs.list(), listVisits()]);
+  const [db, allVisits, totals] = await Promise.all([getRepo().dev.dump(), listVisits(), visitTotals()]);
+  const jobs = db.jobs;
+  const visits = allVisits.filter((v) => !isBot(v));
   const today = day(new Date().toISOString());
 
   const prompts = jobs
@@ -34,6 +37,46 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const v = visits.filter((x) => day(x.t) === d);
     return { d, views: v.length, people: new Set(v.map((x) => x.device)).size, gens: prompts.filter((p) => day(p.createdAt) === d).length };
   });
+
+  // All time, seed (demo) content excluded.
+  const seed = seedDb();
+  const userMade = <T extends { id: string }>(all: T[], seeded: T[]) => {
+    const ids = new Set(seeded.map((x) => x.id));
+    return all.filter((x) => !ids.has(x.id)).length;
+  };
+  const gens = jobs.filter((j) => j.kind === "generate");
+  const gensDone = gens.filter((j) => j.status === "done");
+  const ms = gensDone.map((j) => (j.result as { ms?: number } | undefined)?.ms).filter((n): n is number => typeof n === "number").sort((a, b) => a - b);
+  const genDevices = new Map<string, number>();
+  for (const j of gens) {
+    const d = (j.input as { device?: string } | undefined)?.device;
+    if (d) genDevices.set(d, (genDevices.get(d) ?? 0) + 1);
+  }
+  const allTime: [string, string | number][] = [
+    ["Page views", totals.views],
+    ["Unique visitors", totals.devices],
+    ["Views per visitor", totals.devices ? (totals.views / totals.devices).toFixed(1) : "—"],
+    ["Countries", new Set(visits.map((v) => v.country).filter(Boolean)).size],
+    ["AI generations", gens.length],
+    ["Generation success", gens.length ? `${Math.round((gensDone.length / gens.length) * 100)}%` : "—"],
+    ["Median generation", ms.length ? `${(ms[Math.floor(ms.length / 2)] / 1000).toFixed(1)}s` : "—"],
+    ["People who generated", genDevices.size],
+    ["Projects created", userMade(db.projects, seed.projects)],
+    ["Motions made", userMade(db.expressions, seed.expressions)],
+    ["Saved to library", userMade(db.library, seed.library)],
+    ["Share links", userMade(db.shares, seed.shares)],
+  ];
+
+  // Funnel by device over the kept visits (latest 5,000) + generation jobs.
+  const reached = (test: (path: string) => boolean) => new Set(visits.filter((v) => test(v.path)).map((v) => v.device));
+  const landed = reached(() => true);
+  const funnel: [string, number][] = [
+    ["Visited", landed.size],
+    ["Opened the Lab", reached((p) => p.startsWith("/lab")).size],
+    ["Opened a project", reached((p) => p.startsWith("/lab/p/")).size],
+    ["Generated a motion", [...genDevices.keys()].filter((d) => landed.has(d)).length],
+    ["Generated 2+ times", [...genDevices].filter(([d, n]) => landed.has(d) && n >= 2).length],
+  ];
 
   const deviceLink = (id?: string) =>
     id ? (
@@ -57,7 +100,40 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         )}
       </p>
 
-      <section className="mt-6 grid grid-cols-3 gap-3">
+      <section className="mt-6">
+        <h2 className="mb-2 text-[16px] font-semibold">All time</h2>
+        <div className="grid grid-cols-4 gap-3">
+          {allTime.map(([label, n]) => (
+            <div key={label} className="rounded-xl border border-neutral-200 p-4">
+              <div className="text-neutral-500">{label}</div>
+              <div className="mt-1 text-[28px] font-semibold tabular-nums">{n}</div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-neutral-500">Bots and deploy checks excluded. Projects, motions, library and shares exclude the demo seed.</p>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-2 text-[16px] font-semibold">Funnel (unique visitors)</h2>
+        <table className="w-full max-w-[560px] tabular-nums">
+          <thead className="text-left text-neutral-500">
+            <tr><th className="py-1 font-normal">Step</th><th className="font-normal">People</th><th className="font-normal">of visitors</th><th className="font-normal">from previous</th></tr>
+          </thead>
+          <tbody>
+            {funnel.map(([label, n], i) => (
+              <tr key={label} className="border-t border-neutral-100">
+                <td className="py-1">{label}</td>
+                <td>{n}</td>
+                <td className="text-neutral-500">{funnel[0][1] ? `${Math.round((n / funnel[0][1]) * 100)}%` : "—"}</td>
+                <td className="text-neutral-500">{i && funnel[i - 1][1] ? `${Math.round((n / funnel[i - 1][1]) * 100)}%` : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <h2 className="mt-8 text-[16px] font-semibold">Today</h2>
+      <section className="mt-2 grid grid-cols-3 gap-3">
         {[
           ["Page views today", todayVisits.length],
           ["Visitors today", new Set(todayVisits.map((v) => v.device)).size],
