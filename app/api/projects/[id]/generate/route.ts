@@ -43,6 +43,6 @@ export function POST(req: Request, { params }: Ctx<{ id: string }>) {
     const h = await headers();
     const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip");
     await takeGeneration(counter(), device, ip);
-    return startJob("generate", projectId, { ...input, projectId });
+    return startJob("generate", projectId, { ...input, projectId, device }); // device: admin page links prompts to visitors
   });
 }
