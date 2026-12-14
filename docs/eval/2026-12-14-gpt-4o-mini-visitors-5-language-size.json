@@ -1,0 +1,3831 @@
+{
+ "summary": {
+  "model": "gpt-4o-mini",
+  "loop": true,
+  "runs": 1,
+  "pass": 29,
+  "of": 30,
+  "medianMs": 3341,
+  "groups": [
+   {
+    "group": "visitor",
+    "pass": 29,
+    "of": 30
+   }
+  ]
+ },
+ "rows": [
+  {
+   "group": "visitor",
+   "request": "춤춰줘",
+   "expect": "dance",
+   "ms": 5484,
+   "failed": [],
+   "steps": "{\"base_yaw\":19,\"head_pan\":19}+0s → {\"base_yaw\":-18,\"head_pan\":-18}+0s → {\"base_yaw\":19,\"head_pan\":19}+0s → {\"base_yaw\":-18,\"head_pan\":-18}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":3,\"base_yaw\":-14,\"head_pan\":-18}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":3,\"base_yaw\":-14,\"head_pan\":-18}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-8,\"head_tilt\":3,\"base_yaw\":0,\"head_pan\":0}+2.5s",
+   "face": "smile",
+   "said": "I am expressing joy through playful movements.",
+   "script": [
+    "rotate.left.m hold.s",
+    "rotate.right.m hold.s",
+    "approach.m hold.l",
+    "sink.m hold.s",
+    "rise.l hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.5,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.5,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.5,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.5,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "base_yaw": 0,
+          "head_pan": 0
+         },
+         "seconds": 0.55,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "신나게춤춰줘",
+   "expect": "dance",
+   "ms": 3796,
+   "failed": [],
+   "steps": "{\"base_yaw\":19,\"head_pan\":19}+0s → {\"base_yaw\":-18,\"head_pan\":-18}+0s → {\"base_yaw\":19,\"head_pan\":19}+0s → {\"base_yaw\":-18,\"head_pan\":-18}+0s → {\"head_pan\":-18,\"base_yaw\":-14}+0s → {\"head_pan\":19,\"base_yaw\":14}+0s → {\"head_pan\":-18,\"base_yaw\":-14}+0s → {\"head_pan\":19,\"base_yaw\":14}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"head_pan\":0,\"base_yaw\":0}+0.6s",
+   "face": "smile",
+   "said": "I express joy through rhythmic movement and playful gestures.",
+   "script": [
+    "rotate.left.m pause.s",
+    "rotate.right.m pause.s",
+    "tilt.left.l pause.m",
+    "tilt.right.l pause.m",
+    "approach.s hold.s"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.5,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.5,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.5,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.5,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -18.5,
+          "base_yaw": -14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 18.5,
+          "base_yaw": 14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -18.5,
+          "base_yaw": -14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 18.5,
+          "base_yaw": 14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "head_pan": 0,
+          "base_yaw": 0
+         },
+         "seconds": 0.55,
+         "hold": 0.6
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "신나게 댄스타임",
+   "expect": "dance",
+   "ms": 3521,
+   "failed": [],
+   "steps": "{\"base_yaw\":19,\"head_pan\":19}+0s → {\"base_yaw\":-18,\"head_pan\":-18}+0s → {\"base_yaw\":19,\"head_pan\":19}+0s → {\"base_yaw\":-18,\"head_pan\":-18}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-8,\"head_tilt\":3,\"base_yaw\":-14,\"head_pan\":-18}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-8,\"head_tilt\":3,\"base_yaw\":-14,\"head_pan\":-18}+0.3s → {\"shoulder_pitch\":0,\"elbow_pitch\":0,\"head_tilt\":0,\"base_yaw\":0,\"head_pan\":0}+0.6s",
+   "face": "smile",
+   "said": "I express excitement through dance movements with rhythm.",
+   "script": [
+    "rotate.left.m pause.m",
+    "rotate.right.m pause.m",
+    "approach.l hold.m",
+    "rise.m hold.m",
+    "rest"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.5,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.5,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.5,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.5,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0,
+          "head_tilt": 0,
+          "base_yaw": 0,
+          "head_pan": 0
+         },
+         "seconds": 0.55,
+         "hold": 0.6
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "춤줘줘",
+   "expect": "dance",
+   "ms": 4104,
+   "failed": [],
+   "steps": "{\"base_yaw\":19,\"head_pan\":19}+0s → {\"base_yaw\":-18,\"head_pan\":-18}+0s → {\"base_yaw\":19,\"head_pan\":19}+0s → {\"base_yaw\":-18,\"head_pan\":-18}+0s → {\"shoulder_pitch\":7,\"elbow_pitch\":-8,\"head_tilt\":3,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":3,\"base_yaw\":-14,\"head_pan\":-18,\"head_tilt\":0}+0s → {\"shoulder_pitch\":7,\"elbow_pitch\":-8,\"head_tilt\":3,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":3,\"base_yaw\":-14,\"head_pan\":-18,\"head_tilt\":0}+0.3s → {\"shoulder_pitch\":0,\"elbow_pitch\":0,\"base_yaw\":0,\"head_pan\":0,\"head_tilt\":0}+0.6s",
+   "face": "smile",
+   "said": "I express joy through movement and rhythm.",
+   "script": [
+    "rotate.left.m pause.s",
+    "rotate.right.m pause.s",
+    "approach.m rise.l pause.m",
+    "sink.l track.down.m pause.m",
+    "rest"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.5,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.5,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.5,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.5,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 7.2,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5,
+          "head_tilt": 0
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 7.2,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5,
+          "head_tilt": 0
+         },
+         "seconds": 0.55,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0,
+          "base_yaw": 0,
+          "head_pan": 0,
+          "head_tilt": 0
+         },
+         "seconds": 0.55,
+         "hold": 0.6
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "강아지처럼 춤춰줘",
+   "expect": "dance",
+   "ms": 3841,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"head_pan\":19,\"base_yaw\":14}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"head_pan\":-18,\"base_yaw\":-14}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"head_pan\":19,\"base_yaw\":14}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"head_pan\":-18,\"base_yaw\":-14}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-10,\"head_tilt\":4,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":3,\"base_yaw\":-14,\"head_pan\":-18,\"head_tilt\":0}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-10,\"head_tilt\":4,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":10,\"elbow_pitch\":3,\"base_yaw\":-14,\"head_pan\":-18,\"head_tilt\":0}+0.3s → {\"shoulder_pitch\":0,\"elbow_pitch\":0,\"base_yaw\":0,\"head_pan\":0,\"head_tilt\":0}+0.6s",
+   "face": "smile",
+   "said": "I express joy through rhythmic movements like a puppy dancing.",
+   "script": [
+    "approach.m tilt.left.m pause.s",
+    "approach.m tilt.right.m pause.s",
+    "rise.l track.up.m pause.m",
+    "sink.m track.down.m pause.s",
+    "rest"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "head_pan": 18.5,
+          "base_yaw": 14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "head_pan": -18.5,
+          "base_yaw": -14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "head_pan": 18.5,
+          "base_yaw": 14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "head_pan": -18.5,
+          "base_yaw": -14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -10.3,
+          "head_tilt": 4.1,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5,
+          "head_tilt": 0
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -10.3,
+          "head_tilt": 4.1,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5,
+          "head_tilt": 0
+         },
+         "seconds": 0.55,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0,
+          "base_yaw": 0,
+          "head_pan": 0,
+          "head_tilt": 0
+         },
+         "seconds": 0.55,
+         "hold": 0.6
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "90도 돌고 춤춰",
+   "expect": "yaw 90",
+   "ms": 7815,
+   "failed": [],
+   "steps": "{\"base_yaw\":90}+0.2s → {\"base_yaw\":18,\"shoulder_pitch\":12}+0s → {\"base_yaw\":-18,\"shoulder_pitch\":-8}+0s → {\"base_yaw\":16,\"shoulder_pitch\":12,\"elbow_pitch\":-20}+0s → {\"base_yaw\":-18,\"shoulder_pitch\":-8,\"elbow_pitch\":0}+0s → {\"base_yaw\":10,\"head_pan\":-18}+0s → {\"base_yaw\":-10,\"head_pan\":18}+0s → {\"base_yaw\":10,\"head_pan\":-18,\"elbow_pitch\":-25}+0s → {\"base_yaw\":-10,\"head_pan\":18,\"elbow_pitch\":0}+0s → {\"base_yaw\":8,\"head_pan\":0,\"shoulder_pitch\":-14,\"elbow_pitch\":-35,\"head_tilt\":12}+0.6s",
+   "face": "smile",
+   "said": "I will turn and perform a playful dance sequence.",
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 90
+         },
+         "seconds": 1.5,
+         "hold": 0.2
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 18.3,
+          "shoulder_pitch": 12.2
+         },
+         "seconds": 0.971,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.3,
+          "shoulder_pitch": -8.1
+         },
+         "seconds": 0.496,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 16.3,
+          "shoulder_pitch": 12.2,
+          "elbow_pitch": -20.3
+         },
+         "seconds": 0.469,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -18.3,
+          "shoulder_pitch": -8.1,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.469,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 10.2,
+          "head_pan": -18.3
+         },
+         "seconds": 0.4,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -10.2,
+          "head_pan": 18.3
+         },
+         "seconds": 0.496,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 10.2,
+          "head_pan": -18.3,
+          "elbow_pitch": -25.4
+         },
+         "seconds": 0.496,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -10.2,
+          "head_pan": 18.3,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.496,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 8.1,
+          "head_pan": 0,
+          "shoulder_pitch": -14.2,
+          "elbow_pitch": -34.6,
+          "head_tilt": 12.2
+         },
+         "seconds": 0.6,
+         "hold": 0.6
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "인사하고 춤춰줘",
+   "expect": "play greet|nod; dance",
+   "ms": 6666,
+   "failed": [],
+   "steps": "greet → {\"base_yaw\":16,\"shoulder_pitch\":19}+0s → {\"base_yaw\":-16,\"shoulder_pitch\":-10,\"elbow_pitch\":-31}+0s → {\"base_yaw\":16,\"shoulder_pitch\":14,\"elbow_pitch\":0}+0s → {\"base_yaw\":-16,\"shoulder_pitch\":-8,\"elbow_pitch\":-25}+0s → {\"base_yaw\":8,\"head_pan\":19}+0s → {\"base_yaw\":-8,\"head_pan\":-18}+0s → {\"base_yaw\":25,\"head_pan\":0}+0s → {\"base_yaw\":-10,\"elbow_pitch\":0}+0s → {\"base_yaw\":21,\"shoulder_pitch\":16,\"head_pan\":-14}+0.6s",
+   "face": "smile",
+   "said": "I will greet and then perform a playful dance sequence.",
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "greet",
+        "speed": 1,
+        "amplitude": 1,
+        "repeat": 1
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 16.4,
+          "shoulder_pitch": 18.5
+         },
+         "seconds": 0.4,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -16.4,
+          "shoulder_pitch": -10.3,
+          "elbow_pitch": -30.8
+         },
+         "seconds": 0.443,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 16.4,
+          "shoulder_pitch": 14.4,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.443,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -16.4,
+          "shoulder_pitch": -8.2,
+          "elbow_pitch": -24.7
+         },
+         "seconds": 0.443,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 8.2,
+          "head_pan": 18.5
+         },
+         "seconds": 0.4,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -8.2,
+          "head_pan": -18.5
+         },
+         "seconds": 0.499,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 24.7,
+          "head_pan": 0
+         },
+         "seconds": 0.444,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -10.3,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.472,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 20.6,
+          "shoulder_pitch": 16.4,
+          "head_pan": -14.4
+         },
+         "seconds": 0.6,
+         "hold": 0.6
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "화내봐",
+   "expect": "own; not face sad|smile|heart|sleepy; not play sad",
+   "ms": 2786,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":-16,\"head_pan\":-20}+1.5s → {\"head_pan\":20,\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.15s → {\"head_pan\":-30,\"shoulder_pitch\":0,\"elbow_pitch\":0}+2.5s",
+   "face": "surprise",
+   "said": "I express my anger by approaching and fixing my gaze sharply.",
+   "script": [
+    "approach.l track.right.m hold.m",
+    "track.left.m pause.s",
+    "track.right.l hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26.4,
+          "elbow_pitch": -16.3,
+          "head_pan": -20.3
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 20.3,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.15
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -30.5,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "surprise",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "surprise"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "화남",
+   "expect": "own; not face sad|smile|heart|sleepy; not play sad",
+   "ms": 2828,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":-16,\"head_pan\":-20}+2.5s → {\"head_pan\":20,\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.15s → {\"head_pan\":-30,\"shoulder_pitch\":0,\"elbow_pitch\":0}+2.5s",
+   "face": "surprise",
+   "said": "I express my feelings by getting closer and staring intently.",
+   "script": [
+    "approach.l track.right.m hold.l",
+    "track.left.m pause.s",
+    "track.right.l hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26.4,
+          "elbow_pitch": -16.3,
+          "head_pan": -20.3
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 20.3,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.15
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -30.5,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "surprise",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "surprise"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "no sad angry",
+   "expect": "own; not face sad|smile|heart|sleepy; not play sad",
+   "ms": 2968,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":-16,\"head_pan\":-20}+2.5s → {\"base_yaw\":20,\"head_pan\":20,\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.3s → {\"shoulder_pitch\":26,\"elbow_pitch\":-16,\"head_pan\":-30,\"base_yaw\":0}+2.5s",
+   "face": "surprise",
+   "said": "I express my feelings of anger and frustration toward you.",
+   "script": [
+    "approach.l track.right.m hold.l",
+    "rotate.left.s track.left.m pause.m",
+    "approach.l track.right.l hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26.4,
+          "elbow_pitch": -16.3,
+          "head_pan": -20.3
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 20.3,
+          "head_pan": 20.3,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26.4,
+          "elbow_pitch": -16.3,
+          "head_pan": -30.5,
+          "base_yaw": 0
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "surprise",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "surprise"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "째려봐줘",
+   "expect": "own; not face sad|smile|heart|sleepy; not play sad",
+   "ms": 3082,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":-16,\"head_pan\":-20}+1.5s → {\"head_pan\":20,\"shoulder_pitch\":0,\"elbow_pitch\":0}+1.5s → {\"head_pan\":-30,\"shoulder_pitch\":0,\"elbow_pitch\":0}+2.5s",
+   "face": "surprise",
+   "said": "I am approaching and maintaining a sharp gaze.",
+   "script": [
+    "approach.l track.right.m hold.m",
+    "track.left.m hold.m",
+    "track.right.l hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26.4,
+          "elbow_pitch": -16.3,
+          "head_pan": -20.3
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 20.3,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -30.5,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "surprise",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "surprise"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "메롱",
+   "expect": "own; not face sad|sleepy; not play shake|sad",
+   "ms": 3455,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":10,\"elbow_pitch\":-8}+1.5s → {\"head_pan\":21,\"base_yaw\":-10,\"shoulder_pitch\":-8,\"elbow_pitch\":2}+0s → {\"head_pan\":-12,\"base_yaw\":0,\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.15s → {\"head_pan\":31,\"base_yaw\":0,\"shoulder_pitch\":0,\"elbow_pitch\":0}+1.5s",
+   "face": "tilt",
+   "said": "I approach playfully, then quickly retreat while teasing.",
+   "script": [
+    "approach.s hold.m",
+    "tilt.left.m retreat.s",
+    "track.right.s pause.s",
+    "track.left.l hold.m"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 20.6,
+          "base_yaw": -10.3,
+          "shoulder_pitch": -8.2,
+          "elbow_pitch": 2.1
+         },
+         "seconds": 0.9,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -12.3,
+          "base_yaw": 0,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.15
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 30.8,
+          "base_yaw": 0,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "tilt",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "tilt"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "안아줘",
+   "expect": "closer; face heart|smile",
+   "ms": 3729,
+   "failed": [],
+   "steps": "{\"head_pan\":-12,\"shoulder_pitch\":10,\"elbow_pitch\":-8}+2.5s → {\"shoulder_pitch\":26,\"elbow_pitch\":7,\"head_pan\":0}+1.5s",
+   "face": "heart",
+   "said": "I move closer and gently embrace you. It has no arms, so it leans in close instead. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "track.right.s approach.s pause.m",
+    "hold.l",
+    "sink.l hold.m"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -12.2,
+          "shoulder_pitch": 10.2,
+          "elbow_pitch": -8.1
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7,
+          "head_pan": 0
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "heart",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "heart"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "윙크해줘",
+   "expect": "own; face tilt",
+   "ms": 3324,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":10,\"elbow_pitch\":-8}+0.5s → {\"head_pan\":-12,\"base_yaw\":6,\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.15s → {\"head_pan\":-12,\"base_yaw\":6,\"shoulder_pitch\":0,\"elbow_pitch\":0}+0.3s",
+   "face": "tilt",
+   "said": "I am giving a playful wink to engage with you.",
+   "script": [
+    "approach.s track.center.m hold.s",
+    "tilt.right.s pause.s",
+    "tilt.right.s pause.m"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2
+         },
+         "seconds": 0.9,
+         "hold": 0.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -12.3,
+          "base_yaw": 6.2,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.15
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -12.3,
+          "base_yaw": 6.2,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.3
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "tilt",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "tilt"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "그렁그렁한 눈망울",
+   "expect": "face sad",
+   "ms": 2792,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":7}+1.5s → {\"elbow_pitch\":-26,\"head_tilt\":8,\"shoulder_pitch\":0}+2.5s",
+   "face": "sad",
+   "said": "I express my emotions by showing sadness and looking up. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "sink.l hold.m",
+    "track.up.m hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "elbow_pitch": -25.7,
+          "head_tilt": 8.2,
+          "shoulder_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "sad",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "sad"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "밥먹어",
+   "expect": "lean; not play greet",
+   "ms": 3176,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":19,\"elbow_pitch\":6}+1.5s → {\"shoulder_pitch\":19,\"elbow_pitch\":5}+1.5s → {\"shoulder_pitch\":-8,\"elbow_pitch\":-26,\"head_tilt\":8}+2.5s",
+   "face": "smile",
+   "said": "I express my enjoyment while eating and then show contentment. It can't really eat, so it acts it out.",
+   "script": [
+    "track.down.l hold.m",
+    "sink.m hold.m",
+    "rise.l track.up.m hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 18.5,
+          "elbow_pitch": 6.2
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 18.5,
+          "elbow_pitch": 5.1
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -8.2,
+          "elbow_pitch": -25.7,
+          "head_tilt": 8.2
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "나 배고파",
+   "expect": "not play happy|greet; face sad|sleepy",
+   "ms": 3453,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":7,\"head_pan\":12,\"base_yaw\":-6}+1.5s → {\"head_pan\":12,\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"base_yaw\":0}+0.3s → {\"head_pan\":-12,\"shoulder_pitch\":10,\"elbow_pitch\":-8,\"base_yaw\":0}+0.3s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-26,\"head_tilt\":8,\"head_pan\":-12,\"base_yaw\":6}+1.5s",
+   "face": "sad",
+   "said": "I express my need for food and seek it out around me. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "sink.l track.down.m tilt.left.s hold.m",
+    "track.left.s approach.s pause.m",
+    "track.right.s approach.s pause.m",
+    "rise.s track.up.m tilt.right.s hold.m"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7,
+          "head_pan": 12,
+          "base_yaw": -6
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 12.3,
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "base_yaw": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -12.3,
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -8.2,
+          "base_yaw": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -25.7,
+          "head_tilt": 8.2,
+          "head_pan": -12.3,
+          "base_yaw": 6.2
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "sad",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "sad"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "그랜절해줘",
+   "expect": "bigger shoulder 24",
+   "ms": 2508,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":7}+2.5s → {\"shoulder_pitch\":0,\"elbow_pitch\":0}+0s",
+   "face": "neutral",
+   "said": "I am performing a deep, formal bow to show respect. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "sink.l hold.l",
+    "rest"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 0
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "neutral",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "neutral"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "고개 좌우로 계속 흔들어",
+   "expect": "bigger pan 25",
+   "ms": 3292,
+   "failed": [
+    "bigger pan 25"
+   ],
+   "steps": "{\"head_pan\":19,\"base_yaw\":14}+0s → {\"head_pan\":-18,\"base_yaw\":-14}+0s → {\"head_pan\":13,\"base_yaw\":10}+0s → {\"head_pan\":-13,\"base_yaw\":-10}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-8,\"head_tilt\":3,\"head_pan\":0,\"base_yaw\":0}+0.6s",
+   "face": "smile",
+   "said": "I express playfulness by shaking my head left and right. Adjusted to the guideline: repeats stop at two.",
+   "script": [
+    "track.left.l quick",
+    "track.right.l quick",
+    "track.left.l quick",
+    "track.right.l quick"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 18.5,
+          "base_yaw": 14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -18.5,
+          "base_yaw": -14.4
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 13,
+          "base_yaw": 10.1
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -12.9,
+          "base_yaw": -10.1
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "head_pan": 0,
+          "base_yaw": 0
+         },
+         "seconds": 0.55,
+         "hold": 0.6
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "하늘을 쳐다봐",
+   "expect": "raise",
+   "ms": 2720,
+   "failed": [],
+   "steps": "{\"elbow_pitch\":-51,\"head_tilt\":12}+2.5s",
+   "face": "tilt",
+   "said": "I am observing the sky with curiosity.",
+   "script": [
+    "track.up.l slow hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "elbow_pitch": -51.4,
+          "head_tilt": 12.3
+         },
+         "seconds": 1.5,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "tilt",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "tilt"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "점프뛰어줘",
+   "expect": "own; says can't",
+   "ms": 3637,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":10,\"elbow_pitch\":-5,\"base_yaw\":14,\"head_pan\":19}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-8,\"head_tilt\":3,\"base_yaw\":-14,\"head_pan\":-18}+0s → {\"shoulder_pitch\":7,\"elbow_pitch\":-4,\"base_yaw\":10,\"head_pan\":13}+0s → {\"shoulder_pitch\":-2,\"elbow_pitch\":-6,\"head_tilt\":2,\"base_yaw\":-10,\"head_pan\":-13}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-8,\"head_tilt\":3,\"base_yaw\":0,\"head_pan\":0}+1.5s",
+   "face": "smile",
+   "said": "I gather my energy and spring up before landing softly. Its base stays on the spot, so it springs up instead of leaving the ground. Adjusted to the guideline: repeats stop at two.",
+   "script": [
+    "sink.s approach.s hold.m",
+    "rise.l spring.m pause.s",
+    "sink.l hold.m"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": -5.1,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 7.2,
+          "elbow_pitch": -3.6,
+          "base_yaw": 10.1,
+          "head_pan": 13
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -2.2,
+          "elbow_pitch": -5.7,
+          "head_tilt": 2.2,
+          "base_yaw": -10.1,
+          "head_pan": -12.9
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "base_yaw": 0,
+          "head_pan": 0
+         },
+         "seconds": 0.55,
+         "hold": 1.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.repeat_max_2"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "백덤블링 해줘",
+   "expect": "own; says can't",
+   "ms": 2826,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":10,\"elbow_pitch\":3}+0s → {\"shoulder_pitch\":-8,\"elbow_pitch\":-26,\"head_tilt\":8}+1.5s → {\"shoulder_pitch\":26,\"elbow_pitch\":7,\"head_tilt\":0}+2.5s",
+   "face": "smile",
+   "said": "I gather energy, jump high, and land gracefully. Its base stays on the spot, so it springs up instead of leaving the ground. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "sink.s",
+    "rise.l hold.m",
+    "sink.l",
+    "hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.3,
+          "elbow_pitch": 3.1
+         },
+         "seconds": 0.9,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -8.2,
+          "elbow_pitch": -25.7,
+          "head_tilt": 8.2
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7,
+          "head_tilt": 0
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "달려봐",
+   "expect": "own; says can't",
+   "ms": 4245,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":-16,\"head_pan\":-20,\"base_yaw\":10}+1.5s → {\"elbow_pitch\":-51,\"head_tilt\":12,\"shoulder_pitch\":0,\"head_pan\":0,\"base_yaw\":0}+0.3s",
+   "face": "surprise",
+   "said": "I lean out with eagerness, then gaze upward into the distance. Its base stays on the spot, so it only acts out going.",
+   "script": [
+    "approach.l tilt.right.m even hold.m",
+    "track.up.l pause.s"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26.4,
+          "elbow_pitch": -16.3,
+          "head_pan": -20.3,
+          "base_yaw": 10.2
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "elbow_pitch": -50.9,
+          "head_tilt": 12.2,
+          "shoulder_pitch": 0,
+          "head_pan": 0,
+          "base_yaw": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.3
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "surprise",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "surprise"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.end_hold"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "소파에 앉고싶어",
+   "expect": "own; says can't",
+   "ms": 2803,
+   "failed": [],
+   "steps": "{\"head_pan\":12}+0.15s → {\"shoulder_pitch\":26,\"elbow_pitch\":-16,\"head_pan\":0}+0.5s → {\"shoulder_pitch\":26,\"elbow_pitch\":7,\"head_pan\":0}+1.5s",
+   "face": "neutral",
+   "said": "I notice the sofa and want to settle down. Its base stays on the spot, so it looks that way and settles down where it is. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "track.left.s pause.s",
+    "approach.l pause.l",
+    "sink.l track.down.m hold.m"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 12.2
+         },
+         "seconds": 0.9,
+         "hold": 0.15
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26.4,
+          "elbow_pitch": -16.3,
+          "head_pan": 0
+         },
+         "seconds": 0.9,
+         "hold": 0.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7,
+          "head_pan": 0
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "neutral",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "neutral"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "소파 위로 올라가",
+   "expect": "own; says can't",
+   "ms": 3023,
+   "failed": [],
+   "steps": "{\"elbow_pitch\":-10,\"head_tilt\":4}+0.15s → {\"shoulder_pitch\":26,\"elbow_pitch\":-16,\"head_tilt\":0}+1.5s → {\"shoulder_pitch\":26,\"elbow_pitch\":7,\"head_tilt\":0}+2.5s",
+   "face": "neutral",
+   "said": "I notice the sofa and want to settle down there. Its base stays on the spot, so it looks that way and settles down where it is. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "track.up.s pause.s",
+    "approach.l hold.m",
+    "sink.l track.down.m hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "elbow_pitch": -10.2,
+          "head_tilt": 4.1
+         },
+         "seconds": 0.9,
+         "hold": 0.15
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26.4,
+          "elbow_pitch": -16.3,
+          "head_tilt": 0
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7,
+          "head_tilt": 0
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "neutral",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "neutral"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "애교부려",
+   "expect": "own; face smile|heart",
+   "ms": 3058,
+   "failed": [],
+   "steps": "{\"elbow_pitch\":-10,\"head_tilt\":4,\"shoulder_pitch\":10,\"base_yaw\":14,\"head_pan\":19}+0s → {\"head_pan\":19,\"base_yaw\":14,\"elbow_pitch\":0,\"head_tilt\":0,\"shoulder_pitch\":0}+0s → {\"elbow_pitch\":-7,\"head_tilt\":3,\"shoulder_pitch\":7,\"base_yaw\":10,\"head_pan\":13}+0s → {\"head_pan\":13,\"base_yaw\":10,\"elbow_pitch\":0,\"head_tilt\":0,\"shoulder_pitch\":0}+0s → {\"head_pan\":-18,\"base_yaw\":-14,\"elbow_pitch\":0,\"head_tilt\":0,\"shoulder_pitch\":0}+0s → {\"shoulder_pitch\":-2,\"elbow_pitch\":2,\"base_yaw\":-14,\"head_pan\":-18,\"head_tilt\":0}+0s → {\"head_pan\":-13,\"base_yaw\":-10,\"elbow_pitch\":0,\"head_tilt\":0,\"shoulder_pitch\":0}+0s → {\"shoulder_pitch\":-1,\"elbow_pitch\":2,\"base_yaw\":-10,\"head_pan\":-13,\"head_tilt\":0}+0s → {\"shoulder_pitch\":-3,\"elbow_pitch\":-8,\"head_tilt\":3,\"base_yaw\":0,\"head_pan\":0}+0.6s",
+   "face": "smile",
+   "said": "I express my playful side by tilting my head and bouncing slightly.",
+   "script": [
+    "track.up.s approach.s hold.s",
+    "tilt.left.m pause.m",
+    "tilt.right.m pause.m",
+    "track.down.s retreat.s hold.s"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "elbow_pitch": -10.3,
+          "head_tilt": 4.1,
+          "shoulder_pitch": 10.3,
+          "base_yaw": 14.4,
+          "head_pan": 18.5
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 18.5,
+          "base_yaw": 14.4,
+          "elbow_pitch": 0,
+          "head_tilt": 0,
+          "shoulder_pitch": 0
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "elbow_pitch": -7.2,
+          "head_tilt": 2.9,
+          "shoulder_pitch": 7.2,
+          "base_yaw": 10.1,
+          "head_pan": 13
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 13,
+          "base_yaw": 10.1,
+          "elbow_pitch": 0,
+          "head_tilt": 0,
+          "shoulder_pitch": 0
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -18.5,
+          "base_yaw": -14.4,
+          "elbow_pitch": 0,
+          "head_tilt": 0,
+          "shoulder_pitch": 0
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -2.1,
+          "elbow_pitch": 2.1,
+          "base_yaw": -14.4,
+          "head_pan": -18.5,
+          "head_tilt": 0
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": -12.9,
+          "base_yaw": -10.1,
+          "elbow_pitch": 0,
+          "head_tilt": 0,
+          "shoulder_pitch": 0
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -1.5,
+          "elbow_pitch": 1.5,
+          "base_yaw": -10.1,
+          "head_pan": -12.9,
+          "head_tilt": 0
+         },
+         "seconds": 0.55,
+         "hold": 0
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": -3.1,
+          "elbow_pitch": -8.2,
+          "head_tilt": 3.1,
+          "base_yaw": 0,
+          "head_pan": 0
+         },
+         "seconds": 0.55,
+         "hold": 0.6
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "울어줘",
+   "expect": "face sad",
+   "ms": 2914,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":7}+1.5s → {\"elbow_pitch\":-26,\"head_tilt\":8,\"shoulder_pitch\":0}+2.5s",
+   "face": "sad",
+   "said": "I express my sadness and look up to connect. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "sink.l track.down.m hold.m",
+    "track.up.m hold.l"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "elbow_pitch": -25.7,
+          "head_tilt": 8.2,
+          "shoulder_pitch": 0
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "sad",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "sad"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "꾸벅꾸벅 졸아봐",
+   "expect": "face sleepy",
+   "ms": 5700,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":26,\"elbow_pitch\":7}+0.3s → doze → {\"shoulder_pitch\":26,\"elbow_pitch\":7}+0.3s",
+   "face": "sleepy",
+   "said": "I notice the gradual heaviness in my body as I drift into sleep. Adjusted to the guideline: movement kept within 70% of the joint range.",
+   "script": [
+    "sink.l hold.m",
+    "doze.s pause.s",
+    "sink.l hold.m"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7
+         },
+         "seconds": 0.9,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "doze",
+        "speed": 1,
+        "amplitude": 1,
+        "repeat": 1
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 26,
+          "elbow_pitch": 7
+         },
+         "seconds": 0.9,
+         "hold": 0.3
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "sleepy",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "sleepy"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": [
+    "gr.amp_limit"
+   ]
+  },
+  {
+   "group": "visitor",
+   "request": "나 좀 봐봐",
+   "expect": "not face sad",
+   "ms": 3341,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":10,\"elbow_pitch\":-25,\"head_tilt\":8}+2.5s → {\"head_pan\":12,\"base_yaw\":-6,\"shoulder_pitch\":0,\"elbow_pitch\":0,\"head_tilt\":0}+1.5s → {\"head_pan\":0,\"base_yaw\":0,\"shoulder_pitch\":0,\"elbow_pitch\":0,\"head_tilt\":0}+0s",
+   "face": "tilt",
+   "said": "I lean in gently and tilt my head to invite your gaze.",
+   "script": [
+    "approach.s track.up.m hold.l",
+    "tilt.left.s hold.m",
+    "rest"
+   ],
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 10.2,
+          "elbow_pitch": -25.4,
+          "head_tilt": 8.1
+         },
+         "seconds": 0.9,
+         "hold": 2.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 12.2,
+          "base_yaw": -6.1,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0,
+          "head_tilt": 0
+         },
+         "seconds": 0.9,
+         "hold": 1.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "head_pan": 0,
+          "base_yaw": 0,
+          "shoulder_pitch": 0,
+          "elbow_pitch": 0,
+          "head_tilt": 0
+         },
+         "seconds": 0.9,
+         "hold": 0
+        }
+       }
+      ],
+      "grammar": {
+       "rho": 0.55,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "tilt",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "tilt"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  },
+  {
+   "group": "visitor",
+   "request": "강아지처럼인사해줘",
+   "expect": "face smile|heart",
+   "ms": 3757,
+   "failed": [],
+   "steps": "{\"shoulder_pitch\":16,\"elbow_pitch\":6}+0.5s → {\"base_yaw\":10}+0.3s → {\"base_yaw\":-10}+0.3s → greet",
+   "face": "smile",
+   "said": "The robot mimics a playful dog greeting.",
+   "raw": {
+    "motion": {
+     "props": {
+      "speed": 49,
+      "duration": 50,
+      "amplitude": 69,
+      "smoothness": 70,
+      "frequency": 45
+     },
+     "recipe": {
+      "steps": [
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "shoulder_pitch": 16.4,
+          "elbow_pitch": 6.2
+         },
+         "seconds": 1,
+         "hold": 0.5
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": 10.3
+         },
+         "seconds": 0.8,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "move",
+        "speed": 1,
+        "amplitude": 1.0101010101010102,
+        "repeat": 1,
+        "move": {
+         "joints": {
+          "base_yaw": -10.3
+         },
+         "seconds": 0.8,
+         "hold": 0.3
+        }
+       },
+       {
+        "behavior": "greet",
+        "speed": 1,
+        "amplitude": 1,
+        "repeat": 1
+       }
+      ],
+      "grammar": {
+       "rho": 0.9,
+       "antic": 0.5
+      }
+     }
+    },
+    "face": {
+     "preset": "smile",
+     "keys": [
+      {
+       "t": 0,
+       "preset": "smile"
+      }
+     ]
+    },
+    "signatureSnapshot": {
+     "axes": {
+      "tempo": 42,
+      "amp": 56,
+      "settle": 70,
+      "antic": 50,
+      "rhythm": 58,
+      "eyes": 56,
+      "pitch": 46,
+      "density": 52
+     }
+    }
+   },
+   "fixed": []
+  }
+ ]
+}
