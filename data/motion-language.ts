@@ -16,7 +16,7 @@ export const WORDS = {
   "tilt.right": "head cocked to the right",
   approach: "leans or moves toward the person, at eye height: interest (s), meeting (m), welcome or closeness (l)",
   retreat: "draws back and lower: shy, wary, making room",
-  rise: "grows taller, head up: pride, hope, joy, waking",
+  rise: "straightens up a little, chin up: pride, hope, alert. Not for looking up (track.up)",
   sink: "loses height, head hangs: tired, sad, sorry, settling",
 } as const;
 export type Word = keyof typeof WORDS;
@@ -28,7 +28,7 @@ export const BODIES: Record<"pure-desk" | "pure-rover", Record<Word, Record<stri
     "rotate.right": { base_yaw: [-20, -45, -100] },
     "track.left": { head_pan: [12, 20, 30] },
     "track.right": { head_pan: [-12, -20, -30] },
-    "track.up": { elbow_pitch: [-15, -35, -70], head_tilt: [6, 10, 14] },
+    "track.up": { elbow_pitch: [-10, -25, -50], head_tilt: [4, 8, 12] },
     "track.down": { shoulder_pitch: [6, 12, 18], elbow_pitch: [2, 4, 6] },
     // No roll joint: the head turns against the body, which reads as a cocked head.
     "tilt.left": { head_pan: [12, 20, 28], base_yaw: [-6, -10, -14] },
@@ -36,7 +36,8 @@ export const BODIES: Record<"pure-desk" | "pure-rover", Record<Word, Record<stri
     // No wheels: posture stands in for locomotion (§6-2), the elbow keeps the eyes level.
     approach: { shoulder_pitch: [10, 18, 26], elbow_pitch: [-8, -12, -16] },
     retreat: { shoulder_pitch: [-8, -14, -19], elbow_pitch: [2, 4, 6] },
-    rise: { shoulder_pitch: [-4, -8, -12], elbow_pitch: [-15, -35, -60], head_tilt: [4, 8, 12] },
+    // Small on purpose: a large lift straightens the whole arm and reads as stretching or floating off the desk.
+    rise: { shoulder_pitch: [-3, -5, -8], elbow_pitch: [-8, -15, -25], head_tilt: [3, 5, 8] },
     sink: { shoulder_pitch: [10, 18, 26], elbow_pitch: [3, 5, 7] },
   },
   "pure-rover": {

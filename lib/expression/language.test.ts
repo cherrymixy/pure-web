@@ -33,6 +33,10 @@ describe("motion language", () => {
         for (const j of Object.keys(BODIES[id][word])) expect(s.joints.map((x) => x.id)).toContain(j);
     for (const m of MOMENTS) expect(BRIEFS[m.id], m.id).toBeTruthy();
   });
+  it("words on one joint don't stack into a full stretch", () => {
+    const [up] = compileLines(["rise.l track.up.l"], PURE_DESK_STRUCTURE);
+    expect(at(up, "elbow_pitch")).toBe(-50);
+  });
   it("a line is a whole pose: what it doesn't say goes back to rest", () => {
     const steps = compileLines(["tilt.left.m", "approach.s"], PURE_DESK_STRUCTURE);
     expect(at(steps[1], "head_pan")).toBe(0);

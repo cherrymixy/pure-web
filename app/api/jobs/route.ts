@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { body, handle } from "@/lib/api";
+import { RepoError } from "@/lib/repo";
 import { resumeJobs, startJob } from "@/lib/jobs";
 import { getRepo } from "@/lib/repo-server";
 
@@ -9,6 +10,11 @@ export function GET(req: Request) {
   return handle(async () => {
     await resumeJobs();
     const q = new URL(req.url).searchParams;
+    // The full list holds every visitor's prompt: admin key only (Authorization: Bearer <ADMIN_KEY>). The app always filters by project.
+    const key = process.env.ADMIN_KEY;
+    if (!q.get("projectId") && process.env.VERCEL && (!key || req.headers.get("authorization") !== `Bearer ${key}`)) {
+      throw new RepoError("NOT_FOUND", "Not found");
+    }
     return getRepo().jobs.list({ projectId: q.get("projectId") ?? undefined, active: q.get("active") === "1" });
   });
 }

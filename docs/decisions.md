@@ -195,3 +195,4 @@ STEP마다 한 줄. `날짜 · STEP · 결정 · 근거`
 - 2026-12-04 motionLanguage를 main에 합치고 purebot.space에서 켬(코드 기본값 off). 배포본 확인: 춤 전체 대기 8.2초(이전 약 13초)
 - 2026-12-05 전시 종료 후 공개용: AI 생성 하루 기기(쿠키)당 5회·IP당 15회 제한(KST 자정 초기화, Redis INCR), 초과 시 429 QUOTA + 안내 모달
 - 2026-12-14 관리자 페이지 /admin (ADMIN_KEY 쿠키 잠금): 접속 기록(pure:visits, 최근 5000) + 프롬프트 목록, 생성 잡에 device 기록
+- 2026-12-14 /api/jobs 전체 목록은 관리자 키(Bearer) 필요, projectId 조회는 그대로

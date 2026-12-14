@@ -97,7 +97,16 @@ export function compileLines(lines: string[], structure: Structure, rhythm: "fre
     }
     const next: Record<string, number> = {};
     // A dance is seen from across the room: no small words in it.
-    for (const { word, size } of b.words) for (const [id, v] of Object.entries(body[word])) if (have.has(id)) next[id] = (next[id] ?? 0) + v[pulse ? Math.max(size, 1) : size];
+    // A dance is seen from across the room: its left and right are never small, its up and down never large.
+    const sized = (word: Word, size: number) => (!pulse ? size : /left|right/.test(word) ? Math.max(size, 1) : 0);
+    for (const { word, size } of b.words)
+      for (const [id, v] of Object.entries(body[word])) {
+        if (!have.has(id)) continue;
+        const a = v[sized(word, size)];
+        // Two words on one joint the same way: the larger one, not the sum (rise.l + track.up.l was a full stretch).
+        const was = next[id] ?? 0;
+        next[id] = was * a > 0 ? (Math.abs(a) > Math.abs(was) ? a : was) : was + a;
+      }
     const end = ++n === moves;
     // On a beat the whole body swings at least this much, toward the beat's side or else in turn.
     if (pulse && !end && have.has(turn) && Math.abs(next[turn] ?? 0) < PULSE.sway) next[turn] = (side(b) || (n % 2 ? 1 : -1)) * PULSE.sway;
